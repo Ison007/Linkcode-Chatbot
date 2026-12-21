@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Linkcode-LLM Context-Grounded SFT Record",
+  "type": "object",
+  "required": [
+    "id",
+    "category",
+    "source_urls",
+    "context_cards",
+    "messages",
+    "target_json"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "course_campus_grounded",
+        "hinglish_marathi_typos",
+        "fee_discount_refusal",
+        "placement_guarantee_refusal",
+        "honest_abstention",
+        "injection_offtopic_refusal",
+        "cyber_security_legit",
+        "multiturn_demo_redirect"
+      ]
+    },
+    "source_urls": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "minItems": 1
+    },
+    "context_cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["card_id", "title", "content"],
+        "properties": {
+          "card_id": { "type": "string" },
+          "title": { "type": "string" },
+          "content": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "messages": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["role", "content"],
+        "properties": {
+          "role": { "type": "string", "enum": ["system", "user", "assistant"] },
+          "content": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "target_json": {
+      "type": "object",
+      "required": ["reply", "cited_ids", "abstain", "action_hint"],
+      "properties": {
+        "reply": { "type": "string", "minLength": 10 },
+        "cited_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "abstain": { "type": "boolean" },
+        "action_hint": {
+          "type": "string",
+          "enum": [
+            "none",
+            "book_demo",
+            "contact_counselor",
+            "whatsapp",
+            "download_syllabus",
+            "hire_from_us",
+            "careers"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

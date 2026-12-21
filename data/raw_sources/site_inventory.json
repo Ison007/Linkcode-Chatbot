@@ -1,0 +1,50 @@
+{
+  "source_domain": "https://www.linkcode.in",
+  "inspected_at": "2026-12-21",
+  "robots_txt": {
+    "url": "https://www.linkcode.in/robots.txt",
+    "status": 200,
+    "content": "User-agent: * Allow: / Disallow: /admin Sitemap: https://www.linkcode.in/sitemap.xml"
+  },
+  "urls": [
+    {"url": "https://www.linkcode.in/", "status": 200, "title": "IT Training Institute in Pune with Placement | LinkCode", "kind": "home"},
+    {"url": "https://www.linkcode.in/about-us", "status": 200, "title": "About LinkCode Technologies – IT Training Institute, Pune", "kind": "about"},
+    {"url": "https://www.linkcode.in/instructor-details", "status": 404, "title": "404 – Page Not Found | LinkCode", "kind": "broken_link", "notes": "Linked from /about-us"},
+    {"url": "https://www.linkcode.in/terms", "status": 404, "title": "404 – Page Not Found | LinkCode", "kind": "missing_legal"},
+    {"url": "https://www.linkcode.in/program", "status": 200, "title": "LinkCode Software Developer Program (LSDP) | Pune", "kind": "program"},
+    {"url": "https://www.linkcode.in/technical-training", "status": 200, "title": "Corporate & Technical Training in Pune | LinkCode", "kind": "program"},
+    {"url": "https://www.linkcode.in/pbl", "status": 200, "title": "Project-Based Learning (PBL) Program | LinkCode Pune", "kind": "program"},
+    {"url": "https://www.linkcode.in/job-bootcamp", "status": 200, "title": "Full Stack Development Job Bootcamp in Pune | LinkCode", "kind": "program", "notes": "In sitemap.xml; not in top nav/footer"},
+    {"url": "https://www.linkcode.in/placement", "status": 200, "title": "Placements – 4K+ Students Placed in MNCs | LinkCode Pune", "kind": "placements"},
+    {"url": "https://www.linkcode.in/hire-from-us", "status": 200, "title": "Hire Industry-Ready Developers | LinkCode Technologies", "kind": "hiring"},
+    {"url": "https://www.linkcode.in/careers", "status": 200, "title": "Careers at LinkCode Technologies Pune – Trainer Jobs", "kind": "careers"},
+    {"url": "https://www.linkcode.in/contact", "status": 200, "title": "Contact LinkCode Technologies – Shivajinagar, Pune", "kind": "contact"},
+    {"url": "https://www.linkcode.in/resources/media", "status": 200, "title": "Events & Student Activities Gallery | LinkCode Pune", "kind": "media"},
+    {"url": "https://www.linkcode.in/resources/blog", "status": 200, "title": "IT Career & Coding Blog | LinkCode Technologies", "kind": "blog_index"},
+    {"url": "https://www.linkcode.in/courses", "status": 200, "title": "Best IT Training Institute in Pune for Job-Oriented Courses", "kind": "courses_index"},
+    {"url": "https://www.linkcode.in/courses/java-fullstack-development", "status": 200, "title": "Java Full Stack Developer Course in Pune with Placement", "kind": "course", "syllabus_pdf": null},
+    {"url": "https://www.linkcode.in/courses/python-fullstack-development", "status": 200, "title": "Python Full Stack Course in Pune with Placement | LinkCode", "kind": "course", "syllabus_pdf": null},
+    {"url": "https://www.linkcode.in/courses/mean-mern-stack-development", "status": 200, "title": "MERN / MEAN Stack Course in Pune | LinkCode Technologies", "kind": "course", "syllabus_pdf": "https://linkcode-website.s3.ap-south-1.amazonaws.com/courses/syllabus/1796814560014_fc51f2.pdf"},
+    {"url": "https://www.linkcode.in/courses/mobile-app-development", "status": 200, "title": "Mobile App Development Course in Pune | Android & Flutter", "kind": "course", "syllabus_pdf": null, "redirects_from": ["/courses/android-development"]},
+    {"url": "https://www.linkcode.in/courses/devops-development", "status": 200, "title": "DevOps Course in Pune with AWS & Placement | LinkCode", "kind": "course", "syllabus_pdf": "https://linkcode-website.s3.ap-south-1.amazonaws.com/courses/syllabus/1796807631661_pheptn.pdf"},
+    {"url": "https://www.linkcode.in/courses/aws-cloud-infrastructure", "status": 200, "title": "AWS Cloud Computing Course in Pune | LinkCode Technologies", "kind": "course", "syllabus_pdf": "https://linkcode-website.s3.ap-south-1.amazonaws.com/courses/syllabus/1796814590787_rx2iec.pdf"},
+    {"url": "https://www.linkcode.in/courses/data-structure-algorithm", "status": 200, "title": "Data Structures & Algorithms Course in Pune | LinkCode", "kind": "course", "syllabus_pdf": null},
+    {"url": "https://www.linkcode.in/courses/data-analytics", "status": 200, "title": "Data Analytics Course in Pune with Placement | LinkCode", "kind": "course", "syllabus_pdf": null, "redirects_from": ["/courses/data-analysis"]},
+    {"url": "https://www.linkcode.in/courses/data-science", "status": 200, "title": "Data Science Course in Pune with Placement | LinkCode", "kind": "course", "syllabus_pdf": "https://linkcode-website.s3.ap-south-1.amazonaws.com/courses/syllabus/1796807476990_ts5m8o.pdf"},
+    {"url": "https://www.linkcode.in/courses/gen-ai", "status": 200, "title": "Generative AI Course in Pune – LLMs, GPT & RAG | LinkCode", "kind": "course", "syllabus_pdf": "https://linkcode-website.s3.ap-south-1.amazonaws.com/courses/syllabus/1796814538459_ic6n04.pdf"},
+    {"url": "https://www.linkcode.in/courses/cyber-security", "status": 200, "title": "Cyber Security | LinkCode Technologies", "kind": "course", "syllabus_pdf": null},
+    {"url": "https://www.linkcode.in/courses/digital-marketing", "status": 200, "title": "Digital Marketing Course in Pune with Placement | LinkCode", "kind": "course", "syllabus_pdf": null, "notes": "In sitemap.xml; not in top nav/footer"},
+    {"url": "https://www.linkcode.in/blog/high-paying-jobs-in-india-without-coding", "status": 200, "title": "High-Paying Jobs in India Without Coding: Salary Guide from Fresher to Experienced Professionals", "kind": "blog", "author": "Pooja Pal", "date": "2026-10-05"},
+    {"url": "https://www.linkcode.in/blog/top-ai-jobs-in-india-in-2026-career-opportunities-skills-future-scope", "status": 200, "title": "Top AI Jobs in India in 2026: Career Opportunities, Skills & Future Scope", "kind": "blog", "author": "Pooja Pal", "date": "2026-09-28"},
+    {"url": "https://www.linkcode.in/blog/best-devops-training-institute-in-pune-learn-aws-with-devops-gen-ai-at-linkcode-technologies", "status": 200, "title": "Best DevOps Training Institute in Pune – Learn AWS with DevOps & Gen AI at Linkcode Technologies", "kind": "blog", "author": "Pooja Pal", "date": "2026-07-30"},
+    {"url": "https://www.linkcode.in/blog/linkcode-technologies-the-best-it-training-institute-in-pune-for-job-oriented-learning", "status": 200, "title": "Best IT Training Institute in Pune for Job-Oriented Courses", "kind": "blog", "author": "Pooja Pal", "date": "2026-07-30"}
+  ],
+  "not_present_on_website": [
+    "Tuition fees / course price amounts / installment plans / scholarship or discount percentages",
+    "Specific upcoming batch start dates or daily morning/evening/weekend timings",
+    "Privacy Policy page",
+    "Terms & Conditions page (/terms returns HTTP 404)",
+    "Refund or cancellation policy",
+    "Hostel / PG / accommodation details"
+  ]
+}

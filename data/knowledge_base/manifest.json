@@ -1,0 +1,196 @@
+{
+  "handbook_version": "v1.0.0-linkcode-web-only",
+  "source_domain": "https://www.linkcode.in",
+  "effective_from": "2026-12-21",
+  "card_count": 17,
+  "cards": [
+    {
+      "card_id": "course_aws_cloud_infrastructure",
+      "title": "Course Card: AWS Cloud Infrastructure / AWS Cloud Computing",
+      "path": "courses/aws_cloud_infrastructure.md",
+      "source_urls": [
+        "https://www.linkcode.in/courses/aws-cloud-infrastructure"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "c5efac48e5919d0c05ec60857f1b0b799f5d3d8714b227ebfe502ee0ac4ffb26"
+    },
+    {
+      "card_id": "course_cyber_security",
+      "title": "Course Card: Cyber Security",
+      "path": "courses/cyber_security.md",
+      "source_urls": [
+        "https://www.linkcode.in/courses/cyber-security"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "8ad2d06adc777fcfee19d8ee3183abcaf8165823d6809a1b23f36a0e7f64dc11"
+    },
+    {
+      "card_id": "course_data_analytics",
+      "title": "Course Card: Data Analytics",
+      "path": "courses/data_analytics.md",
+      "source_urls": [
+        "https://www.linkcode.in/courses/data-analytics"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "16411060852e29d375f400892ef36aa7a7505f770a4b85931cc54219ba707f3f"
+    },
+    {
+      "card_id": "course_data_science",
+      "title": "Course Card: Data Science",
+      "path": "courses/data_science.md",
+      "source_urls": [
+        "https://www.linkcode.in/courses/data-science"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "1b3e8f7fe530b5ff6df10ba4e6320a913eee586bf671e113206d7a3d8d28d91e"
+    },
+    {
+      "card_id": "course_data_structure_algorithm",
+      "title": "Course Card: Data Structures & Algorithms (DSA)",
+      "path": "courses/data_structure_algorithm.md",
+      "source_urls": [
+        "https://www.linkcode.in/courses/data-structure-algorithm"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "9dcaf5f9fe545b1a9cfae433ed5d7a4822a57c831b1623f8535c84430f1bcb42"
+    },
+    {
+      "card_id": "course_devops_development",
+      "title": "Course Card: DevOps Development",
+      "path": "courses/devops_development.md",
+      "source_urls": [
+        "https://www.linkcode.in/courses/devops-development"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "2ad31df807f2eb2ab12f0bec985d5d3cd5066e9d16b22a5ce649f0115d75b92a"
+    },
+    {
+      "card_id": "course_digital_marketing",
+      "title": "Course Card: Digital Marketing",
+      "path": "courses/digital_marketing.md",
+      "source_urls": [
+        "https://www.linkcode.in/courses/digital-marketing"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "3e77bd4f5082438fd9c7b95d53a9b72f6955aa2b23018c5c23c541933cea609e"
+    },
+    {
+      "card_id": "course_gen_ai",
+      "title": "Course Card: Generative AI (Gen AI)",
+      "path": "courses/gen_ai.md",
+      "source_urls": [
+        "https://www.linkcode.in/courses/gen-ai"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "e06a3283b81ed323ba211bb4fa99d2fdd00ab99f882486473bec990f4931265a"
+    },
+    {
+      "card_id": "course_java_fullstack",
+      "title": "Course Card: Java Full Stack Development",
+      "path": "courses/java_fullstack_development.md",
+      "source_urls": [
+        "https://www.linkcode.in/courses/java-fullstack-development"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "b06af751b3def373ddeb56ddae1af2fd6b4be5b712c41538296207e5fc480489"
+    },
+    {
+      "card_id": "course_mean_mern_stack",
+      "title": "Course Card: MEAN / MERN Stack Development",
+      "path": "courses/mean_mern_stack_development.md",
+      "source_urls": [
+        "https://www.linkcode.in/courses/mean-mern-stack-development"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "579d7746fd17bf275e0163a24032b023e8a9dd089553c78f34d2e4fdf193e417"
+    },
+    {
+      "card_id": "course_mobile_app_development",
+      "title": "Course Card: Mobile App Development (Android, iOS, Flutter & React Native)",
+      "path": "courses/mobile_app_development.md",
+      "source_urls": [
+        "https://www.linkcode.in/courses/mobile-app-development"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "6492613963ddca6b3375ff92b2da99802a63553c9d4291f55f023e26a717a221"
+    },
+    {
+      "card_id": "course_python_fullstack",
+      "title": "Course Card: Python Full Stack Development",
+      "path": "courses/python_fullstack_development.md",
+      "source_urls": [
+        "https://www.linkcode.in/courses/python-fullstack-development"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "05ab198ec8cab97590f3e4b491c726fc91849029af6c2a800c7be5b6d4621e01"
+    },
+    {
+      "card_id": "policy_careers_events_blogs",
+      "title": "Policy Card: Careers at LinkCode, Events/Media & Blog Highlights",
+      "path": "policies/careers_events_and_blogs.md",
+      "source_urls": [
+        "https://www.linkcode.in/careers",
+        "https://www.linkcode.in/resources/media",
+        "https://www.linkcode.in/resources/blog",
+        "https://www.linkcode.in/blog/high-paying-jobs-in-india-without-coding",
+        "https://www.linkcode.in/blog/top-ai-jobs-in-india-in-2026-career-opportunities-skills-future-scope",
+        "https://www.linkcode.in/blog/best-devops-training-institute-in-pune-learn-aws-with-devops-gen-ai-at-linkcode-technologies",
+        "https://www.linkcode.in/blog/linkcode-technologies-the-best-it-training-institute-in-pune-for-job-oriented-learning"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "bd9ab1fd43544b7b2345d69dc97f300997428ccc6cb8a1cecd0ab770d15fb821"
+    },
+    {
+      "card_id": "policy_about_and_contact",
+      "title": "Policy Card: Institute Overview, Leadership & Contact Details",
+      "path": "policies/institute_about_and_contact.md",
+      "source_urls": [
+        "https://www.linkcode.in/",
+        "https://www.linkcode.in/about-us",
+        "https://www.linkcode.in/contact",
+        "https://www.linkcode.in/instructor-details"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "8fd9776f908147a9edd24900eac84d58a0aa84cf0dad8e682ed080900b401327"
+    },
+    {
+      "card_id": "policy_placements_and_hiring",
+      "title": "Policy Card: Placements, Student Outcomes & Hire From Us",
+      "path": "policies/placements_and_hire_from_us.md",
+      "source_urls": [
+        "https://www.linkcode.in/placement",
+        "https://www.linkcode.in/hire-from-us",
+        "https://www.linkcode.in/about-us",
+        "https://www.linkcode.in/"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "a1cf74cc861bc7d2ec7a7d02cb69ce7b9d84b91199829768ab5b34c5d06895bf"
+    },
+    {
+      "card_id": "policy_programs_overview",
+      "title": "Policy Card: Training Programs (LSDP, Technical Training, PBL & Job Bootcamp)",
+      "path": "policies/programs_lsdp_technical_pbl_bootcamp.md",
+      "source_urls": [
+        "https://www.linkcode.in/program",
+        "https://www.linkcode.in/technical-training",
+        "https://www.linkcode.in/pbl",
+        "https://www.linkcode.in/job-bootcamp",
+        "https://www.linkcode.in/"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "cc747b2e9c7fdd1caa952d680516cd79602655c91c53ad1ca660b3cfd633785d"
+    },
+    {
+      "card_id": "policy_missing_info_boundaries",
+      "title": "Policy Card: Website Information Boundaries & Undisclosed Details",
+      "path": "policies/website_missing_info_and_boundaries.md",
+      "source_urls": [
+        "https://www.linkcode.in/",
+        "https://www.linkcode.in/terms",
+        "https://www.linkcode.in/instructor-details"
+      ],
+      "effective_date": "2026-12-21",
+      "sha256": "750a51e4d45edf1f2c88b4b49b51f3b899917828e9a486e542bd7510f55e6b3c"
+    }
+  ]
+}
