@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkCode Admin — Vision Staging &amp; Ops Console</title>
+  <link rel="stylesheet" href="/widget/styles.css" />
+</head>
+<body>
+  <div class="widget-shell">
+    <header class="widget-header">
+      <div>
+        <h1 class="brand-title">LinkCode Admin Console</h1>
+        <p class="ai-badge">ADMIN-ONLY · Vision Ingest MCP &amp; Ops MCP (tokens kept in memory only)</p>
+      </div>
+      <span id="admin-status" class="status-pill">Locked</span>
+    </header>
+
+    <main class="messages">
+      <section class="lead-drawer">
+        <div class="field">
+          <label for="admin-token-input">ADMIN_API_TOKEN (Vision Ingest MCP)</label>
+          <input id="admin-token-input" type="password" autocomplete="off" placeholder="Paste ADMIN_API_TOKEN" />
+        </div>
+        <div class="field">
+          <label for="ops-token-input">OPS_ADMIN_TOKEN (Ops MCP — health, evals, flagged chats)</label>
+          <input id="ops-token-input" type="password" autocomplete="off" placeholder="Paste OPS_ADMIN_TOKEN" />
+        </div>
+        <div class="quick-actions">
+          <button type="button" id="btn-load-ops" class="chip chip-primary">Load Summary</button>
+          <button type="button" id="btn-load-queue" class="chip">Vision Queue</button>
+          <button type="button" id="btn-ops-health" class="chip">Ops Health Probe</button>
+          <button type="button" id="btn-ops-evals" class="chip">Eval Scorecards</button>
+          <button type="button" id="btn-ops-flagged" class="chip">Flagged Chats</button>
+        </div>
+        <p id="admin-feedback" class="lead-feedback" role="status"></p>
+      </section>
+
+      <section id="ops-panel" class="lead-drawer">
+        <h2>Operations &amp; All 5 MCP Servers Summary</h2>
+        <div id="ops-output"></div>
+      </section>
+
+      <section id="queue-panel" class="lead-drawer">
+        <h2>Staged Flyer Extractions</h2>
+        <div id="queue-output"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="ops_dashboard.js"></script>
+  <script src="staging_review.js"></script>
+</body>
+</html>

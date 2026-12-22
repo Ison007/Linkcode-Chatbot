@@ -1,5 +1,8 @@
 """linkcode-knowledge-mcp — Public, strictly read-only RAG & KB MCP server.
 
+Uses rank_bm25 when installed, else built-in exact pure-Python Okapi BM25 fallback.
+Also picks up human-approved Mode 2 flyers stored in data/knowledge_base/extracted_flyers/*.md.
+
 Tools exposed (NO writes, NO deletes, NO leads/chat_logs access, NO raw SQL):
 - list_active_courses()
 - search_hybrid_cards(query, top_k=5)
@@ -10,8 +13,10 @@ Tools exposed (NO writes, NO deletes, NO leads/chat_logs access, NO raw SQL):
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -20,8 +25,10 @@ _REPO_ROOT = str(Path(__file__).resolve().parents[2])
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-from fastmcp import FastMCP
-from rank_bm25 import BM25Okapi
+try:
+    from rank_bm25 import BM25Okapi  # type: ignore
+except ImportError:
+    BM25Okapi = None
 
 from mcp_servers.common.db import (
     KB_DIR,
@@ -30,6 +37,7 @@ from mcp_servers.common.db import (
     get_knowledge_client,
     sha256_lf,
 )
+from mcp_servers.common.fastmcp_compat import create_mcp
 from mcp_servers.common.schemas import (
     CardDetailOutput,
     CourseSummary,
@@ -39,14 +47,13 @@ from mcp_servers.common.schemas import (
     SearchKnowledgeOutput,
 )
 
-mcp = FastMCP("linkcode-knowledge-mcp")
+mcp = create_mcp("linkcode-knowledge-mcp")
 
 _TOKEN_RE = re.compile(r"[a-z0-9+]+")
 _PDF_URL_RE = re.compile(r"(?:Syllabus PDF|Downloadable Syllabus PDF):\s*(https://\S+?\.pdf)", re.IGNORECASE)
 _DURATION_RE = re.compile(r"^-\s*Course Duration:\s*(.+)$", re.MULTILINE | re.IGNORECASE)
 _MODES_RE = re.compile(r"^-\s*Learning Modes?:\s*(.+)$", re.MULTILINE | re.IGNORECASE)
 
-# Hinglish / Marathi-Romanized / typo expansion tokens for BM25 lexical recall.
 _SYNONYM_MAP: dict[str, list[str]] = {
     "fee": ["fees", "tuition", "pricing", "discount", "emi"],
     "fees": ["fees", "tuition", "pricing", "discount", "emi"],
@@ -85,6 +92,42 @@ _MISSING_INFO_TRIGGER_TOKENS = {
 }
 
 
+class _PureBM25Okapi:
+    """Zero-dependency exact Okapi BM25 fallback when rank_bm25 isn't installed."""
+
+    def __init__(self, corpus_tokens: list[list[str]], k1: float = 1.5, b: float = 0.75) -> None:
+        self.k1 = k1
+        self.b = b
+        self.corpus_size = len(corpus_tokens)
+        self.doc_lens = [len(d) for d in corpus_tokens]
+        self.avgdl = (sum(self.doc_lens) / self.corpus_size) if self.corpus_size else 1.0
+        self.doc_freqs: list[Counter[str]] = []
+        df: Counter[str] = Counter()
+        for doc in corpus_tokens:
+            c = Counter(doc)
+            self.doc_freqs.append(c)
+            for term in c:
+                df[term] += 1
+        self.idf = {
+            term: math.log(((self.corpus_size - freq + 0.5) / (freq + 0.5)) + 1.0)
+            for term, freq in df.items()
+        }
+
+    def get_scores(self, query_tokens: list[str]) -> list[float]:
+        scores = [0.0] * self.corpus_size
+        for q in query_tokens:
+            idf = self.idf.get(q)
+            if idf is None:
+                continue
+            for idx, doc_tf in enumerate(self.doc_freqs):
+                tf = doc_tf.get(q, 0)
+                if tf == 0:
+                    continue
+                denom = tf + self.k1 * (1.0 - self.b + self.b * (self.doc_lens[idx] / self.avgdl))
+                scores[idx] += idf * ((tf * (self.k1 + 1.0)) / denom)
+        return scores
+
+
 @dataclass(frozen=True)
 class _IndexedChunk:
     chunk_id: str
@@ -102,8 +145,52 @@ class _KnowledgeIndex:
         self.handbook_version: str = "unknown"
         self.cards: dict[str, dict[str, Any]] = {}
         self.chunks: list[_IndexedChunk] = []
-        self.bm25: BM25Okapi | None = None
+        self.bm25: Any = None
+        self.bm25_engine: str = "empty"
         self._load()
+
+    def _index_card(
+        self,
+        *,
+        card_id: str,
+        card_type: str,
+        title: str,
+        content_lf: str,
+        source_urls: list[str],
+        effective_date: str,
+        manifest_sha: str,
+        cards: dict[str, dict[str, Any]],
+        chunks: list[_IndexedChunk],
+    ) -> None:
+        computed_sha = sha256_lf(content_lf)
+        cards[card_id] = {
+            "card_id": card_id,
+            "card_type": card_type,
+            "title": title,
+            "content": content_lf,
+            "source_urls": source_urls,
+            "effective_date": effective_date,
+            "sha256": computed_sha,
+            "manifest_sha256": manifest_sha,
+            "hash_ok": (not manifest_sha) or (computed_sha == manifest_sha),
+            "syllabus_pdf_url": _extract_first(_PDF_URL_RE, content_lf),
+            "duration": _extract_first(_DURATION_RE, content_lf),
+            "learning_modes": _extract_first(_MODES_RE, content_lf),
+        }
+        for idx, (section, body) in enumerate(_split_sections(content_lf)):
+            searchable = f"{title} {card_id.replace('_', ' ')} {section} {body}"
+            chunks.append(
+                _IndexedChunk(
+                    chunk_id=f"{card_id}::sec-{idx}",
+                    card_id=card_id,
+                    title=title,
+                    section=section,
+                    text=body,
+                    source_urls=source_urls,
+                    effective_date=effective_date,
+                    tokens=_tokenize(searchable),
+                )
+            )
 
     def _load(self) -> None:
         if not MANIFEST_PATH.exists():
@@ -116,50 +203,52 @@ class _KnowledgeIndex:
         chunks: list[_IndexedChunk] = []
 
         for entry in manifest.get("cards", []):
-            card_id = entry["card_id"]
             rel_path = entry["path"]
             card_path = KB_DIR / Path(rel_path)
             if not card_path.exists():
                 continue
-
-            raw_text = card_path.read_text(encoding="utf-8")
-            content_lf = raw_text.replace("\r\n", "\n").replace("\r", "\n")
+            content_lf = card_path.read_text(encoding="utf-8").replace("\r\n", "\n").replace("\r", "\n")
             card_type = "course" if rel_path.startswith("courses/") else "policy"
-            computed_sha = sha256_lf(content_lf)
+            self._index_card(
+                card_id=entry["card_id"],
+                card_type=card_type,
+                title=entry["title"],
+                content_lf=content_lf,
+                source_urls=entry.get("source_urls", []),
+                effective_date=entry.get("effective_date", ""),
+                manifest_sha=entry.get("sha256", ""),
+                cards=cards,
+                chunks=chunks,
+            )
 
-            cards[card_id] = {
-                "card_id": card_id,
-                "card_type": card_type,
-                "title": entry["title"],
-                "content": content_lf,
-                "source_urls": entry.get("source_urls", []),
-                "effective_date": entry.get("effective_date", ""),
-                "sha256": computed_sha,
-                "manifest_sha256": entry.get("sha256", ""),
-                "hash_ok": computed_sha == entry.get("sha256", ""),
-                "syllabus_pdf_url": _extract_first(_PDF_URL_RE, content_lf),
-                "duration": _extract_first(_DURATION_RE, content_lf),
-                "learning_modes": _extract_first(_MODES_RE, content_lf),
-            }
-
-            for idx, (section, body) in enumerate(_split_sections(content_lf)):
-                searchable = f"{entry['title']} {card_id.replace('_', ' ')} {section} {body}"
-                chunks.append(
-                    _IndexedChunk(
-                        chunk_id=f"{card_id}::sec-{idx}",
-                        card_id=card_id,
-                        title=entry["title"],
-                        section=section,
-                        text=body,
-                        source_urls=entry.get("source_urls", []),
-                        effective_date=entry.get("effective_date", ""),
-                        tokens=_tokenize(searchable),
-                    )
+        # Include human-approved Mode 2 flyer cards so knowledge MCP stays synced with Mode 2 approvals.
+        flyer_dir = KB_DIR / "extracted_flyers"
+        if flyer_dir.exists():
+            for fp in sorted(flyer_dir.glob("*.md")):
+                content_lf = fp.read_text(encoding="utf-8").replace("\r\n", "\n").replace("\r", "\n")
+                fid = f"flyer_{fp.stem}"
+                self._index_card(
+                    card_id=fid,
+                    card_type="flyer",
+                    title=f"Approved Flyer: {fp.stem}",
+                    content_lf=content_lf,
+                    source_urls=["https://www.linkcode.in/"],
+                    effective_date=manifest.get("effective_from", ""),
+                    manifest_sha="",
+                    cards=cards,
+                    chunks=chunks,
                 )
 
         self.cards = cards
         self.chunks = chunks
-        self.bm25 = BM25Okapi([c.tokens for c in chunks]) if chunks else None
+        if chunks:
+            tok_corpus = [c.tokens for c in chunks]
+            if BM25Okapi is not None:
+                self.bm25 = BM25Okapi(tok_corpus)
+                self.bm25_engine = "rank_bm25"
+            else:
+                self.bm25 = _PureBM25Okapi(tok_corpus)
+                self.bm25_engine = "pure_python_bm25"
 
 
 def _extract_first(pattern: re.Pattern[str], text: str) -> str | None:
@@ -168,7 +257,6 @@ def _extract_first(pattern: re.Pattern[str], text: str) -> str | None:
 
 
 def _split_sections(markdown_text: str) -> list[tuple[str, str]]:
-    """Split markdown by level-2 headings so tables and syllabus items stay intact."""
     parts = re.split(r"(?m)^##\s+", markdown_text)
     sections: list[tuple[str, str]] = []
     for idx, part in enumerate(parts):
@@ -217,7 +305,7 @@ def _get_index() -> _KnowledgeIndex:
 
 
 def reload_knowledge_index() -> str:
-    """Reload local markdown cards & rebuild BM25 index atomically."""
+    """Reload local markdown cards & approved Mode 2 flyers atomically."""
     global _INDEX
     fresh = _KnowledgeIndex()
     _INDEX = fresh
@@ -279,7 +367,6 @@ def search_hybrid_cards_service(query: str, top_k: int = 5) -> SearchKnowledgeOu
         scored_chunks.append((chunk_idx, score))
     scored_chunks.sort(key=lambda item: item[1], reverse=True)
 
-    # Collapse chunk scores to best chunk per card_id for clean citations.
     best_chunk_by_card: dict[str, tuple[_IndexedChunk, float]] = {}
     bm25_card_ranking: list[str] = []
     for chunk_idx, score in scored_chunks:
@@ -290,7 +377,6 @@ def search_hybrid_cards_service(query: str, top_k: int = 5) -> SearchKnowledgeOu
             best_chunk_by_card[chunk.card_id] = (chunk, float(score))
             bm25_card_ranking.append(chunk.card_id)
 
-    # Ensure missing-info boundary policy surfaces for fee/discount/batch/refund queries.
     policy_notice: str | None = None
     needs_boundary_policy = bool(query_tokens_raw & _MISSING_INFO_TRIGGER_TOKENS) or (
         "start" in query_tokens_raw and "date" in query_tokens_raw
@@ -308,7 +394,7 @@ def search_hybrid_cards_service(query: str, top_k: int = 5) -> SearchKnowledgeOu
                     bm25_card_ranking.append("policy_missing_info_boundaries")
                     break
 
-    # Optional Supabase read-only RPC fusion if backend configures vector/hybrid search RPC.
+    # Optional Supabase read-only RPC fusion (falls back cleanly if RPC requires vector embeddings)
     mode: str = "local_bm25"
     ranked_lists: list[list[str]] = [bm25_card_ranking[:15]]
     supabase_client = get_knowledge_client()
@@ -328,7 +414,6 @@ def search_hybrid_cards_service(query: str, top_k: int = 5) -> SearchKnowledgeOu
                 ranked_lists.append(sb_ranking)
                 mode = "hybrid_supabase_bm25"
         except Exception:
-            # Keep local BM25 serving cleanly if RPC signature expects vector embeddings.
             mode = "local_bm25"
 
     if mode == "hybrid_supabase_bm25":
@@ -415,7 +500,7 @@ def list_active_courses() -> dict[str, Any]:
 
 @mcp.tool()
 def search_hybrid_cards(query: str, top_k: int = 5) -> dict[str, Any]:
-    """Search approved Linkcode course and policy cards (BM25 + optional Supabase RRF fusion)."""
+    """Search approved Linkcode course, policy, and flyer cards (BM25 + optional Supabase RRF)."""
     return search_hybrid_cards_service(query=query, top_k=top_k).model_dump()
 
 

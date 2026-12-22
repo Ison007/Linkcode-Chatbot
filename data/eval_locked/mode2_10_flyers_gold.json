@@ -1,0 +1,7 @@
+{
+  "_comment": "Template for Week 2 Mode 2 exit gate (>=95% accuracy on prices & dates across 10 real Linkcode flyers). Replace placeholders only with human-verified real flyers — do NOT fabricate prices or dates.",
+  "schema_version": "1.0",
+  "status": "awaiting_real_flyers",
+  "required_count": 10,
+  "flyers": []
+}

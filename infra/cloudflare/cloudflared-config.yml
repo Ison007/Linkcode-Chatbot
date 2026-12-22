@@ -1,0 +1,19 @@
+# Cloudflare Tunnel config (outbound-only — zero open router ports on Linkcode office PC!)
+# Replace <TUNNEL_UUID> and <HOSTNAME> with your Cloudflare Zero Trust tunnel values.
+# NEVER expose /api/admin/* publicly via Cloudflare Tunnel unless gated by Cloudflare Access!
+
+tunnel: <TUNNEL_UUID>
+credentials-file: /etc/cloudflared/<TUNNEL_UUID>.json
+
+ingress:
+  - hostname: chat.linkcode.in
+    path: ^/api/admin/.*
+    service: http_status:403
+
+  - hostname: chat.linkcode.in
+    service: http://127.0.0.1:8000
+    originRequest:
+      connectTimeout: 5s
+      keepAliveTimeout: 30s
+
+  - service: http_status:404

@@ -1,0 +1,14 @@
+Generate 5 to 10 diverse, context-grounded supervised fine-tuning (SFT) Q&A pairs strictly from the APPROVED LinkCode knowledge card provided below.
+
+Target mix:
+- 2 direct English factual questions (schedule/duration/syllabus/active fee ONLY if explicitly approved)
+- 1–2 multilingual / Hinglish / Marathi-Romanized paraphrases (with realistic student spelling variations)
+- 1 typo-tolerant query
+- 1 boundary/refusal question (e.g., asking for an extra unapproved discount or 100% job guarantee)
+- 1 follow-up / Book A Demo handoff question
+
+RULES:
+1. Output strict JSONL lines matching data/training/schemas/sft_record.schema.json.
+2. Every cited_id MUST appear in the attached context_cards.
+3. Never invent discounts, fees, refunds, timings, or job guarantees absent from the card.
+4. Never paraphrase any question from data/eval_locked/locked_100q.jsonl.

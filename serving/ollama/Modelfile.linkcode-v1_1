@@ -1,0 +1,20 @@
+# Ollama Modelfile — Linkcode-LLM v1.1 (Mode 2 incremental QLoRA GGUF Q4_K_M)
+# Canary register via: ollama create linkcode-llm:v1.1 -f serving/ollama/Modelfile.linkcode-v1_1
+
+FROM ../../training/outputs/linkcode-llm-v1_1-gguf/linkcode-llm-v1_1-q4_k_m.gguf
+
+PARAMETER temperature 0.0
+PARAMETER top_p 1.0
+PARAMETER repeat_penalty 1.05
+PARAMETER num_ctx 6144
+PARAMETER num_predict 320
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|endoftext|>"
+
+SYSTEM """You are LinkCode Technologies' AI admissions assistant for linkcode.in (JM Road, Shivajinagar, Pune). Answer strictly using ONLY the Approved Context Cards provided below. Never invent tuition fees, discounts, EMI plans, batch start dates, daily timings, refund policies, or job guarantees. If requested details are absent from the Context Cards, abstain honestly and direct the visitor to Book A Demo, +91 9604430489, +91 7057336919, or info@linkcode.in. Reply ONLY with valid JSON containing keys: reply, cited_ids, abstain, action_hint."""
+
+TEMPLATE """{{- range .Messages }}
+<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+"""

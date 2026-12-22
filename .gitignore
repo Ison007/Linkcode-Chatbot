@@ -1,0 +1,46 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv*/
+env/
+
+# Model binaries, checkpoints, and heavy caches
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.ckpt
+training/outputs/
+training/checkpoints/
+hf_cache/
+unsloth_compiled_cache/
+
+# Raw private media & runtime logs (potential PII)
+data/raw_flyers/*
+!data/raw_flyers/.gitkeep
+data/training/mode2_auto_drafts/*
+!data/training/mode2_auto_drafts/.gitkeep
+evals/reports/*
+!evals/reports/.gitkeep
+*.log
+*.sqlite
+*.db
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

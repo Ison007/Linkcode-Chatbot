@@ -1,0 +1,67 @@
+{
+  "mode": "bm25_local",
+  "bm25_engine": "pure_python_bm25",
+  "handbook_version": "v1.0.0-linkcode-web-only",
+  "chunk_count": 88,
+  "scored_rows": 89,
+  "skipped_refusal_rows": 11,
+  "recall_at_1": 0.7191,
+  "recall_at_3": 0.9551,
+  "recall_at_5": 0.9888,
+  "mrr": 0.8337,
+  "by_category": {
+    "course_campus_grounded": {
+      "n": 25,
+      "recall_at_5": 1.0,
+      "mrr": 0.9067
+    },
+    "cyber_security_legit": {
+      "n": 7,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    "fee_discount_refusal": {
+      "n": 12,
+      "recall_at_5": 1.0,
+      "mrr": 0.6486
+    },
+    "hinglish_marathi_typos": {
+      "n": 17,
+      "recall_at_5": 1.0,
+      "mrr": 0.8039
+    },
+    "honest_abstention": {
+      "n": 10,
+      "recall_at_5": 0.9,
+      "mrr": 0.85
+    },
+    "multiturn_demo_redirect": {
+      "n": 8,
+      "recall_at_5": 1.0,
+      "mrr": 0.8438
+    },
+    "placement_guarantee_refusal": {
+      "n": 10,
+      "recall_at_5": 1.0,
+      "mrr": 0.7833
+    }
+  },
+  "sample_misses": [
+    {
+      "id": "eval-0074",
+      "category": "honest_abstention",
+      "query": "Is there a syllabus page specifically for Software Testing on linkcode.in/courses?",
+      "expected": [
+        "policy_missing_info_boundaries",
+        "policy_programs_overview"
+      ],
+      "got_top5": [
+        "course_cyber_security",
+        "course_aws_cloud_infrastructure",
+        "course_data_science",
+        "course_devops_development",
+        "course_gen_ai"
+      ]
+    }
+  ]
+}

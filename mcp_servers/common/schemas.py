@@ -1,7 +1,6 @@
-"""Shared Pydantic v2 input/output contracts for Linkcode MCP servers.
+"""Shared Pydantic v2 input/output contracts for all 5 Linkcode MCP servers.
 
-Matches the repository's data/training/schemas/sft_record.schema.json contract
-(action_hint enum and exact manifest.json card_id values).
+Matches data/training/schemas/sft_record.schema.json (action_hint enum and exact manifest.json card_id values).
 """
 
 from __future__ import annotations
@@ -79,7 +78,7 @@ class CardDetailOutput(BaseModel):
 
     found: bool
     card_id: str
-    card_type: Literal["course", "policy"] | None = None
+    card_type: Literal["course", "policy", "flyer"] | None = None
     title: str | None = None
     content: str | None = None
     syllabus_pdf_url: str | None = None
@@ -125,9 +124,12 @@ class CallbackLeadInput(BaseModel):
     phone: str = Field(..., min_length=10, max_length=25)
     email: str | None = Field(default=None, max_length=180)
     course_interest: str = Field(default="General Enquiry", min_length=2, max_length=120)
+    preferred_mode: Literal["online", "offline", "undecided"] | None = "undecided"
     notes: str | None = Field(default=None, max_length=600)
+    session_id: str | None = Field(default=None, max_length=120)
     age_18_plus: bool
     dpdp_consent: bool
+    consent_version: str = Field(default="dpdp-v1.0", max_length=32)
     source_channel: str = Field(default="web_widget", max_length=40)
 
 
@@ -147,6 +149,7 @@ class UnansweredTopicInput(BaseModel):
     topic_summary: str = Field(..., min_length=3, max_length=400)
     category: str = Field(default="missing_info", max_length=60)
     user_language: str = Field(default="en", max_length=20)
+    top_bm25_score: float | None = None
 
 
 class UnansweredTopicOutput(BaseModel):
@@ -167,6 +170,7 @@ class FlaggedChatItem(BaseModel):
     user_query_redacted: str
     abstained: bool = False
     cited_ids: list[str] = Field(default_factory=list)
+    verifier_flags: list[str] = Field(default_factory=list)
 
 
 class FlaggedChatsOutput(BaseModel):

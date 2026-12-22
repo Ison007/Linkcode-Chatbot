@@ -1,0 +1,32 @@
+# Supabase local development config for Linkcode-Chatbot
+# Production uses Supabase Free (Postgres + pgvector HNSW + strict RLS).
+# Note: Never substitute Render Free Postgres (expires after 30 days).
+
+project_id = "linkcode-chatbot"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "https://www.linkcode.in"
+additional_redirect_urls = ["http://localhost:3000", "http://localhost:8000"]
+jwt_expiry = 3600
+enable_signup = false
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"

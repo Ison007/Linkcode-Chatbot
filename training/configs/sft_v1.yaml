@@ -1,0 +1,66 @@
+# Mode 1 — Linkcode-LLM v1.0 QLoRA SFT Configuration (Kaggle Free Dual T4)
+run_name: linkcode-llm-v1
+base_model: Qwen/Qwen3-4B  # Alternative for stronger office PCs: Qwen/Qwen3-8B
+load_in_4bit: true
+bnb_4bit_quant_type: nf4
+bnb_4bit_use_double_quant: true
+
+# Dataset paths (relative to repo root)
+train_file: data/training/mode1_sft/train.jsonl
+val_file: data/training/mode1_sft/val.jsonl
+locked_eval_file: data/eval_locked/locked_100q.jsonl
+chat_template_file: training/configs/qwen3_chat_template.jinja
+system_prompt_file: training/configs/system_prompt.txt
+
+# IMPORTANT: Longest train.jsonl record is 15,766 chars (~4,505 tokens); p90 is ~2,320 tokens.
+# Setting max_seq_length=6144 prevents truncating multi-card assistant JSON targets.
+max_seq_length: 6144
+packing: false              # Strictly false so separate conversations never bleed into each other
+enable_thinking: false      # Suppresses Qwen 3 <think> chains
+assistant_only_loss: true   # Computes cross-entropy loss ONLY on assistant JSON reply tokens
+
+# LoRA hyperparameters
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.0
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  use_gradient_checkpointing: unsloth
+
+# Training hyperparameters (validation-loss early stopping)
+training:
+  output_dir: training/outputs/linkcode-llm-v1
+  num_train_epochs: 3
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 2.0e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  optim: paged_adamw_8bit
+  logging_steps: 5
+  eval_strategy: steps
+  eval_steps: 25
+  save_strategy: steps
+  save_steps: 25
+  save_total_limit: 2
+  load_best_model_at_end: true
+  metric_for_best_model: eval_loss
+  early_stopping_patience: 3
+  seed: 42
+  bf16: true
+  fp16: false
+
+# GGUF Export
+export:
+  quantization_method: q4_k_m
+  gguf_output_dir: training/outputs/linkcode-llm-v1-gguf
+  artifact_filename: linkcode-llm-v1-q4_k_m.gguf

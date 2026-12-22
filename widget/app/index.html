@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LinkCode AI Admissions Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="widget-shell">
+    <header class="widget-header">
+      <div>
+        <h1 class="brand-title">LinkCode Assistant</h1>
+        <p class="ai-badge" aria-label="AI Disclosure">AI Assistant · Verified linkcode.in info only</p>
+      </div>
+      <span id="status-pill" class="status-pill">Ready</span>
+    </header>
+
+    <div class="quick-actions" role="toolbar" aria-label="Quick actions">
+      <button type="button" class="chip" data-query="Which IT courses do you offer?">Courses</button>
+      <button type="button" class="chip" data-query="Do you offer Java Full Stack or Python Full Stack?">Full Stack</button>
+      <button type="button" class="chip" data-query="Where is LinkCode Pune campus located and what is the contact number?">Campus</button>
+      <button type="button" class="chip chip-primary" id="open-lead-btn">Book A Demo</button>
+    </div>
+
+    <main id="messages" class="messages" aria-live="polite"></main>
+
+    <section id="fallback-banner" class="fallback-banner hidden" aria-label="Offline course catalog">
+      <p class="fallback-title">Live AI assistant is temporarily unavailable.</p>
+      <p class="fallback-sub">You can browse verified LinkCode courses or request a counselor callback below.</p>
+      <div id="fallback-courses" class="fallback-courses"></div>
+      <div id="fallback-contacts" class="fallback-contacts"></div>
+    </section>
+
+    <section id="lead-drawer" class="lead-drawer hidden" aria-label="Request a Demo Callback">
+      <div class="drawer-header">
+        <h2>Book A Free Demo / Callback</h2>
+        <button type="button" id="close-lead-btn" class="icon-btn" aria-label="Close form">Close</button>
+      </div>
+      <form id="lead-form" novalidate>
+        <label class="field">
+          <span>Full Name *</span>
+          <input id="lead-name" name="full_name" type="text" required maxlength="100" autocomplete="name" placeholder="Your name" />
+        </label>
+        <label class="field">
+          <span>Indian Mobile (+91) *</span>
+          <input id="lead-phone" name="phone_e164" type="tel" required maxlength="16" autocomplete="tel" placeholder="+9198XXXXXXXX" />
+        </label>
+        <label class="field">
+          <span>Email (optional)</span>
+          <input id="lead-email" name="email" type="email" maxlength="150" autocomplete="email" placeholder="you@example.com" />
+        </label>
+        <label class="field">
+          <span>Interested Course</span>
+          <select id="lead-course" name="interested_course">
+            <option value="">Undecided / General Guidance</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Preferred Mode</span>
+          <select id="lead-mode" name="preferred_mode">
+            <option value="undecided">Undecided</option>
+            <option value="offline">In-Person (JM Road, Pune)</option>
+            <option value="online">Online</option>
+          </select>
+        </label>
+        <label class="checkbox-row">
+          <input id="lead-consent-18" type="checkbox" required />
+          <span>I confirm I am 18 years or older. (Under-18 students: please ask a parent/guardian to call LinkCode directly.)</span>
+        </label>
+        <label class="checkbox-row">
+          <input id="lead-consent-privacy" type="checkbox" required />
+          <span>I agree that LinkCode Technologies may contact me regarding this inquiry per the DPDP Act 2023 privacy notice.</span>
+        </label>
+        <p id="lead-feedback" class="lead-feedback" role="status"></p>
+        <button type="submit" id="lead-submit-btn" class="btn-submit">Request Callback</button>
+      </form>
+    </section>
+
+    <form id="chat-form" class="composer">
+      <input
+        id="chat-input"
+        type="text"
+        maxlength="500"
+        placeholder="Ask about courses, syllabus, campus..."
+        aria-label="Ask a question"
+        required
+      />
+      <button type="submit" id="send-btn" class="send-btn">Send</button>
+    </form>
+  </div>
+
+  <script src="turnstile.js"></script>
+  <script src="lead-form.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

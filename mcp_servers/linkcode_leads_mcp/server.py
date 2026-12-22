@@ -1,5 +1,6 @@
 """linkcode-leads-mcp — Public, validated append-only MCP server.
 
+Aligned strictly to supabase/migrations/001_core_schema.sql (`public.leads` & `public.unanswered_topics`).
 Tools exposed (NO read-all, NO list, NO update, NO delete tools):
 - create_callback_request(...)
 - log_unanswered_topic(topic_summary, category="missing_info", user_language="en")
@@ -9,6 +10,7 @@ from __future__ import annotations
 
 import sys
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -16,9 +18,8 @@ _REPO_ROOT = str(Path(__file__).resolve().parents[2])
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-from fastmcp import FastMCP
-
 from mcp_servers.common.db import TABLE_LEADS, TABLE_UNANSWERED, get_leads_client
+from mcp_servers.common.fastmcp_compat import create_mcp
 from mcp_servers.common.schemas import (
     CallbackLeadInput,
     CallbackLeadOutput,
@@ -31,7 +32,7 @@ from mcp_servers.linkcode_leads_mcp.validators import (
     validate_callback_lead,
 )
 
-mcp = FastMCP("linkcode-leads-mcp")
+mcp = create_mcp("linkcode-leads-mcp")
 
 
 def create_callback_request_service(payload: CallbackLeadInput) -> CallbackLeadOutput:
@@ -44,26 +45,28 @@ def create_callback_request_service(payload: CallbackLeadInput) -> CallbackLeadO
             errors=errors,
         )
 
-    ref_id = f"lead-{uuid.uuid4().hex[:12]}"
+    lead_id = str(uuid.uuid4())
     client = get_leads_client()
     if client is None:
         return CallbackLeadOutput(
             accepted=True,
-            reference_id=ref_id,
+            reference_id=lead_id,
             storage_mode="dry_run",
-            message=(
-                "Lead passed validation and DPDP checks (dry_run mode: Supabase is not configured yet)."
-            ),
+            message="Lead passed validation and DPDP checks (dry_run mode: Supabase is not configured yet).",
         )
 
     try:
-        db_record = {**record, "reference_id": ref_id}
+        db_record = {
+            **record,
+            "lead_id": lead_id,
+            "consent_timestamp": datetime.now(timezone.utc).isoformat(),
+        }
         client.table(TABLE_LEADS).insert(db_record).execute()
         return CallbackLeadOutput(
             accepted=True,
-            reference_id=ref_id,
+            reference_id=lead_id,
             storage_mode="supabase",
-            message="Callback request recorded. A Linkcode counselor will reach out.",
+            message="Callback request recorded. A LinkCode counselor will reach out.",
         )
     except Exception as exc:
         return CallbackLeadOutput(
@@ -87,9 +90,9 @@ def log_unanswered_topic_service(payload: UnansweredTopicInput) -> UnansweredTop
     category = sanitize_unanswered_category(payload.category)
     lang = (payload.user_language or "en").strip().lower()[:20]
     row = {
-        "topic_summary": scrubbed[:400],
-        "category": category,
-        "user_language": lang,
+        "query_redacted": scrubbed[:400],
+        "reason": f"{category} (lang={lang})",
+        "top_bm25_score": payload.top_bm25_score,
     }
 
     client = get_leads_client()
@@ -97,7 +100,7 @@ def log_unanswered_topic_service(payload: UnansweredTopicInput) -> UnansweredTop
         return UnansweredTopicOutput(
             logged=True,
             storage_mode="dry_run",
-            scrubbed_summary=row["topic_summary"],
+            scrubbed_summary=row["query_redacted"],
             message="Unanswered topic scrubbed and accepted (dry_run mode: Supabase not configured yet).",
         )
 
@@ -106,14 +109,14 @@ def log_unanswered_topic_service(payload: UnansweredTopicInput) -> UnansweredTop
         return UnansweredTopicOutput(
             logged=True,
             storage_mode="supabase",
-            scrubbed_summary=row["topic_summary"],
+            scrubbed_summary=row["query_redacted"],
             message="Unanswered topic logged safely without PII.",
         )
     except Exception as exc:
         return UnansweredTopicOutput(
             logged=False,
             storage_mode="rejected",
-            scrubbed_summary=row["topic_summary"],
+            scrubbed_summary=row["query_redacted"],
             message=f"Could not log unanswered topic ({exc.__class__.__name__}).",
         )
 
@@ -125,6 +128,7 @@ def create_callback_request(
     age_18_plus: bool,
     dpdp_consent: bool,
     course_interest: str = "General Enquiry",
+    preferred_mode: str = "undecided",
     email: str | None = None,
     notes: str | None = None,
     source_channel: str = "web_widget",
@@ -135,6 +139,7 @@ def create_callback_request(
         phone=phone,
         email=email,
         course_interest=course_interest,
+        preferred_mode=preferred_mode,  # type: ignore[arg-type]
         notes=notes,
         age_18_plus=age_18_plus,
         dpdp_consent=dpdp_consent,

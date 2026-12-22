@@ -1,1 +1,1 @@
-"""Public validated append-only leads MCP server package."""
+"""Public validated append-only leads & unanswered-topic MCP server."""

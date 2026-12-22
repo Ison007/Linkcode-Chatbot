@@ -1,12 +1,11 @@
-"""Linkcode-LLM MCP servers package.
+"""Linkcode-LLM MCP servers package (all 5 servers integrated).
 
-Public servers (safe to mount behind FastAPI public bridge):
-- linkcode_knowledge_mcp (read-only)
-- linkcode_scheduling_mcp (read + official link only)
-- linkcode_leads_mcp (validated append-only)
+Public servers (safe behind FastAPI public bridge — zero admin/delete/read-all powers):
+- linkcode_knowledge_mcp (read-only approved KB & course catalog)
+- linkcode_scheduling_mcp (read-only Cal.com v2 slots + official link only)
+- linkcode_leads_mcp (validated DPDP append-only leads + PII-scrubbed unanswered log)
 
-Admin-only server (never expose to public web routes):
-- linkcode_ops_mcp (admin-token gated read + handbook rollback)
-
-Note: linkcode_vision_ingest_mcp is intentionally excluded from this build.
+Admin-only servers (NEVER exposed on public web routes; Cloudflare Tunnel blocks /api/admin/*):
+- linkcode_ops_mcp (OPS_ADMIN_TOKEN fail-closed reads, health probe & atomic handbook rollback)
+- linkcode_vision_ingest_mcp (ADMIN_API_TOKEN fail-closed Mode 2 dual-pass Vision staging)
 """

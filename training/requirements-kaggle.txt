@@ -1,0 +1,13 @@
+# Isolated Kaggle T4 x2 (32 GB VRAM) training dependencies
+# Install ONLY inside the Kaggle notebook — never mix with FastAPI or PaddleOCR!
+unsloth>=2025.3
+trl>=0.15,<0.26
+peft>=0.14
+bitsandbytes>=0.45
+accelerate>=1.2
+datasets>=3.2
+transformers>=4.51
+safetensors>=0.5
+huggingface_hub>=0.28
+pyyaml>=6.0
+jsonschema>=4.23

@@ -1,13 +1,13 @@
-"""linkcode-ops-mcp — ADMIN-ONLY read, health probe, and handbook rollback MCP server.
+"""linkcode-ops-mcp — ADMIN-ONLY read, health probe, and atomic handbook rollback MCP server.
 
-SECURITY: Every tool fails closed unless `admin_token` matches `OPS_ADMIN_TOKEN`
+Aligned strictly to supabase/migrations/001_core_schema.sql - 005_vision_staging_tables.sql:
+  • chat_logs: id, created_at, guardrail_stage, verifier_flags, query_redacted, abstain, cited_ids
+  • eval_runs: model_version, dataset_version, recall_at_5, mrr, faithfulness, abstention_acc,
+               verifier_pass_rate, latency_p50_ms, latency_p95_ms, report_json, created_at
+  • handbook_versions: version_id, is_active  (atomic flip via public.rollback_handbook_version RPC!)
+
+SECURITY: Every tool fails closed unless `admin_token` matches non-placeholder `OPS_ADMIN_TOKEN`
 via constant-time comparison. NEVER mount this server on public web endpoints.
-
-Tools exposed:
-- get_flagged_chats(admin_token, limit=50)
-- get_eval_scorecard(admin_token, version=None)
-- check_system_health(admin_token)
-- rollback_handbook_version(admin_token, target_version)
 """
 
 from __future__ import annotations
@@ -23,12 +23,13 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 import httpx
-from fastmcp import FastMCP
 
 from mcp_servers.common.db import (
     EVAL_REPORTS_DIR,
     KB_DIR,
     MANIFEST_PATH,
+    PLACEHOLDER_TOKENS,
+    RPC_ROLLBACK_HANDBOOK,
     TABLE_CHAT_LOGS,
     TABLE_EVAL_RUNS,
     TABLE_HANDBOOK_VERSIONS,
@@ -36,6 +37,7 @@ from mcp_servers.common.db import (
     sha256_lf,
     verify_ops_token,
 )
+from mcp_servers.common.fastmcp_compat import create_mcp
 from mcp_servers.common.schemas import (
     EvalScorecard,
     EvalScorecardOutput,
@@ -46,11 +48,12 @@ from mcp_servers.common.schemas import (
     SystemHealthOutput,
 )
 
-mcp = FastMCP("linkcode-ops-mcp")
+mcp = create_mcp("linkcode-ops-mcp")
 
 
 def _unauthorized_msg() -> str:
-    if not os.getenv("OPS_ADMIN_TOKEN", "").strip():
+    expected = os.getenv("OPS_ADMIN_TOKEN", "").strip()
+    if expected in PLACEHOLDER_TOKENS:
         return "Unauthorized: OPS_ADMIN_TOKEN is not configured on the server (failing closed)."
     return "Unauthorized: invalid admin_token."
 
@@ -71,8 +74,8 @@ def get_flagged_chats_service(admin_token: str, limit: int = 50) -> FlaggedChats
     try:
         resp = (
             client.table(TABLE_CHAT_LOGS)
-            .select("id, created_at, flag_reason, user_query_redacted, abstained, cited_ids")
-            .eq("flagged", True)
+            .select("id, created_at, guardrail_stage, verifier_flags, query_redacted, abstain, cited_ids")
+            .neq("guardrail_stage", "ok")
             .order("created_at", desc=True)
             .limit(safe_limit)
             .execute()
@@ -82,10 +85,11 @@ def get_flagged_chats_service(admin_token: str, limit: int = 50) -> FlaggedChats
             FlaggedChatItem(
                 id=str(r.get("id", "")),
                 created_at=str(r.get("created_at")) if r.get("created_at") else None,
-                reason=str(r.get("flag_reason") or "flagged"),
-                user_query_redacted=str(r.get("user_query_redacted") or ""),
-                abstained=bool(r.get("abstained", False)),
+                reason=str(r.get("guardrail_stage") or "flagged"),
+                user_query_redacted=str(r.get("query_redacted") or ""),
+                abstained=bool(r.get("abstain", False)),
                 cited_ids=list(r.get("cited_ids") or []),
+                verifier_flags=list(r.get("verifier_flags") or []),
             )
             for r in rows
         ]
@@ -105,19 +109,36 @@ def get_eval_scorecard_service(admin_token: str, version: str | None = None) -> 
     client = get_ops_client()
     if client is not None:
         try:
-            q = client.table(TABLE_EVAL_RUNS).select("version, created_at, metrics")
+            q = client.table(TABLE_EVAL_RUNS).select(
+                "model_version, dataset_version, recall_at_5, mrr, faithfulness, abstention_acc, "
+                "verifier_pass_rate, latency_p50_ms, latency_p95_ms, report_json, created_at"
+            )
             if version:
-                q = q.eq("version", version.strip())
+                q = q.eq("model_version", version.strip())
             resp = q.order("created_at", desc=True).limit(20).execute()
             rows = getattr(resp, "data", None) or []
-            cards = [
-                EvalScorecard(
-                    version=str(r.get("version", "unknown")),
-                    created_at=str(r.get("created_at")) if r.get("created_at") else None,
-                    metrics=dict(r.get("metrics") or {}),
+            cards = []
+            for r in rows:
+                metrics: dict[str, float | int | str] = {}
+                for k in (
+                    "dataset_version",
+                    "recall_at_5",
+                    "mrr",
+                    "faithfulness",
+                    "abstention_acc",
+                    "verifier_pass_rate",
+                    "latency_p50_ms",
+                    "latency_p95_ms",
+                ):
+                    if r.get(k) is not None:
+                        metrics[k] = r[k]
+                cards.append(
+                    EvalScorecard(
+                        version=str(r.get("model_version", "unknown")),
+                        created_at=str(r.get("created_at")) if r.get("created_at") else None,
+                        metrics=metrics,
+                    )
                 )
-                for r in rows
-            ]
             return EvalScorecardOutput(authorized=True, source="supabase", scorecards=cards)
         except Exception as exc:
             return EvalScorecardOutput(
@@ -126,15 +147,14 @@ def get_eval_scorecard_service(admin_token: str, version: str | None = None) -> 
                 message=f"Failed reading eval_runs from Supabase ({exc.__class__.__name__}).",
             )
 
-    # Local fallback: scan evals/reports/*.json if present.
     if EVAL_REPORTS_DIR.exists():
         report_files = sorted(EVAL_REPORTS_DIR.glob("*.json"))
         scorecards: list[EvalScorecard] = []
         for rf in report_files:
             try:
                 data = json.loads(rf.read_text(encoding="utf-8"))
-                ver = str(data.get("version") or rf.stem)
-                if version and ver != version.strip():
+                ver = str(data.get("version") or data.get("handbook_version") or rf.stem)
+                if version and ver != version.strip() and rf.stem != version.strip():
                     continue
                 metrics = data.get("metrics", data)
                 clean_metrics = {
@@ -147,7 +167,7 @@ def get_eval_scorecard_service(admin_token: str, version: str | None = None) -> 
                         version=ver,
                         created_at=str(data.get("created_at")) if data.get("created_at") else None,
                         metrics=clean_metrics,
-                        source_path=str(rf.relative_to(Path(_REPO_ROOT))),
+                        source_path=str(rf.relative_to(Path(_REPO_ROOT))).replace("\\", "/"),
                     )
                 )
             except Exception:
@@ -173,7 +193,6 @@ async def check_system_health_service(admin_token: str) -> SystemHealthOutput:
 
     probes: list[ServiceProbe] = []
 
-    # 1. Local KB manifest + LF-normalized SHA-256 integrity probe.
     try:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         cards = manifest.get("cards", [])
@@ -207,7 +226,6 @@ async def check_system_health_service(admin_token: str) -> SystemHealthOutput:
             ServiceProbe(name="knowledge_base_manifest", status="error", detail=exc.__class__.__name__)
         )
 
-    # 2. Ollama readiness probe.
     ollama_base = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
     try:
         async with httpx.AsyncClient(timeout=3.0) as client:
@@ -230,7 +248,6 @@ async def check_system_health_service(admin_token: str) -> SystemHealthOutput:
             )
         )
 
-    # 3. Supabase ops client probe.
     sb_client = get_ops_client()
     if sb_client is None:
         probes.append(
@@ -242,7 +259,7 @@ async def check_system_health_service(admin_token: str) -> SystemHealthOutput:
         )
     else:
         try:
-            sb_client.table(TABLE_HANDBOOK_VERSIONS).select("version").limit(1).execute()
+            sb_client.table(TABLE_HANDBOOK_VERSIONS).select("version_id").limit(1).execute()
             probes.append(ServiceProbe(name="supabase_ops", status="ok", detail="Connected."))
         except Exception as exc:
             probes.append(
@@ -261,6 +278,7 @@ async def check_system_health_service(admin_token: str) -> SystemHealthOutput:
 
 
 def rollback_handbook_version_service(admin_token: str, target_version: str) -> RollbackOutput:
+    """Atomic handbook rollback using public.rollback_handbook_version(target_version_id) RPC."""
     clean_target = (target_version or "").strip()
     if not verify_ops_token(admin_token):
         return RollbackOutput(
@@ -298,58 +316,25 @@ def rollback_handbook_version_service(admin_token: str, target_version: str) -> 
         )
 
     try:
-        target_resp = (
-            client.table(TABLE_HANDBOOK_VERSIONS)
-            .select("version, is_active")
-            .eq("version", clean_target)
-            .limit(1)
-            .execute()
-        )
-        target_rows = getattr(target_resp, "data", None) or []
-        if not target_rows:
-            return RollbackOutput(
-                authorized=True,
-                success=False,
-                storage_mode="rejected",
-                target_version=clean_target,
-                message=f"Handbook version '{clean_target}' not found in {TABLE_HANDBOOK_VERSIONS}.",
-            )
-
         active_resp = (
             client.table(TABLE_HANDBOOK_VERSIONS)
-            .select("version")
+            .select("version_id")
             .eq("is_active", True)
             .limit(1)
             .execute()
         )
         active_rows = getattr(active_resp, "data", None) or []
-        prev_version = str(active_rows[0]["version"]) if active_rows else None
+        prev_version = str(active_rows[0]["version_id"]) if active_rows else None
 
-        if prev_version == clean_target:
-            return RollbackOutput(
-                authorized=True,
-                success=True,
-                storage_mode="supabase",
-                target_version=clean_target,
-                previous_version=prev_version,
-                message=f"Version '{clean_target}' is already active.",
-            )
-
-        if prev_version:
-            client.table(TABLE_HANDBOOK_VERSIONS).update({"is_active": False}).eq(
-                "version", prev_version
-            ).execute()
-        client.table(TABLE_HANDBOOK_VERSIONS).update({"is_active": True}).eq(
-            "version", clean_target
-        ).execute()
-
+        rpc_resp = client.rpc(RPC_ROLLBACK_HANDBOOK, {"target_version_id": clean_target}).execute()
+        chosen = str(getattr(rpc_resp, "data", None) or clean_target)
         return RollbackOutput(
             authorized=True,
             success=True,
             storage_mode="supabase",
-            target_version=clean_target,
+            target_version=chosen,
             previous_version=prev_version,
-            message=f"Rolled back active handbook from '{prev_version}' to '{clean_target}'.",
+            message=f"Atomically rolled back active handbook from '{prev_version}' to '{chosen}'.",
         )
     except Exception as exc:
         return RollbackOutput(
@@ -363,7 +348,7 @@ def rollback_handbook_version_service(admin_token: str, target_version: str) -> 
 
 @mcp.tool()
 def get_flagged_chats(admin_token: str, limit: int = 50) -> dict[str, Any]:
-    """[ADMIN ONLY] Fetch flagged/abstained chats from chat_logs."""
+    """[ADMIN ONLY] Fetch guardrail-flagged/blocked chats from chat_logs."""
     return get_flagged_chats_service(admin_token=admin_token, limit=limit).model_dump()
 
 
@@ -382,7 +367,7 @@ async def check_system_health(admin_token: str) -> dict[str, Any]:
 
 @mcp.tool()
 def rollback_handbook_version(admin_token: str, target_version: str) -> dict[str, Any]:
-    """[ADMIN ONLY] Roll back active handbook_versions pointer to a known version."""
+    """[ADMIN ONLY] Atomically roll back active handbook_versions pointer via SQL RPC."""
     return rollback_handbook_version_service(
         admin_token=admin_token,
         target_version=target_version,

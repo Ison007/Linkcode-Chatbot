@@ -1,0 +1,8 @@
+{# Canonical Qwen 3 ChatML template with thinking mode EXPLICITLY OFF.
+   Used identically in Mode 1/v1.1 training and Ollama serving so <think> tokens never break JSON parsing. #}
+{%- for message in messages %}
+  {{- '<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>\n' }}
+{%- endfor %}
+{%- if add_generation_prompt %}
+  {{- '<|im_start|>assistant\n<think>\n\n</think>\n\n' if force_empty_think_tag else '<|im_start|>assistant\n' }}
+{%- endif %}

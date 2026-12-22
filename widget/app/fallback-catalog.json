@@ -1,0 +1,76 @@
+{
+  "handbook_version": "v1.0.0-linkcode-web-only",
+  "institute": "LinkCode Technologies",
+  "address": "Office No. 12, 3rd Floor, Barve Memorial Complex, Opposite Panchali Hotel, JM Road, Shivajinagar, Pune 411005",
+  "phones": [
+    "+91 9604430489",
+    "+91 7057336919"
+  ],
+  "email": "info@linkcode.in",
+  "whatsapp_primary": "https://wa.me/+919604430489",
+  "whatsapp_secondary": "https://wa.me/917057336919",
+  "booking_url": "https://cal.com/linkcode-pune/free-demo",
+  "courses": [
+    {
+      "card_id": "course_aws_cloud_infrastructure",
+      "title": "AWS Cloud Infrastructure / AWS Cloud Computing",
+      "url": "https://www.linkcode.in/courses/aws-cloud-infrastructure"
+    },
+    {
+      "card_id": "course_cyber_security",
+      "title": "Cyber Security",
+      "url": "https://www.linkcode.in/courses/cyber-security"
+    },
+    {
+      "card_id": "course_data_analytics",
+      "title": "Data Analytics",
+      "url": "https://www.linkcode.in/courses/data-analytics"
+    },
+    {
+      "card_id": "course_data_science",
+      "title": "Data Science",
+      "url": "https://www.linkcode.in/courses/data-science"
+    },
+    {
+      "card_id": "course_data_structure_algorithm",
+      "title": "Data Structures & Algorithms (DSA)",
+      "url": "https://www.linkcode.in/courses/data-structure-algorithm"
+    },
+    {
+      "card_id": "course_devops_development",
+      "title": "DevOps Development",
+      "url": "https://www.linkcode.in/courses/devops-development"
+    },
+    {
+      "card_id": "course_digital_marketing",
+      "title": "Digital Marketing",
+      "url": "https://www.linkcode.in/courses/digital-marketing"
+    },
+    {
+      "card_id": "course_gen_ai",
+      "title": "Generative AI (Gen AI)",
+      "url": "https://www.linkcode.in/courses/gen-ai"
+    },
+    {
+      "card_id": "course_java_fullstack",
+      "title": "Java Full Stack Development",
+      "url": "https://www.linkcode.in/courses/java-fullstack-development"
+    },
+    {
+      "card_id": "course_mean_mern_stack",
+      "title": "MEAN / MERN Stack Development",
+      "url": "https://www.linkcode.in/courses/mean-mern-stack-development"
+    },
+    {
+      "card_id": "course_mobile_app_development",
+      "title": "Mobile App Development (Android, iOS, Flutter & React Native)",
+      "url": "https://www.linkcode.in/courses/mobile-app-development"
+    },
+    {
+      "card_id": "course_python_fullstack",
+      "title": "Python Full Stack Development",
+      "url": "https://www.linkcode.in/courses/python-fullstack-development"
+    }
+  ],
+  "notice": "Fees and upcoming batch dates are confirmed directly by LinkCode counselors — never estimated online."
+}

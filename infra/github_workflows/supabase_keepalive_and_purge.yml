@@ -1,0 +1,33 @@
+name: Supabase Keep-Alive & DPDP Retention Purge
+
+on:
+  schedule:
+    # Every 3 days keeps Supabase Free active (prevents 7-day auto-pause)
+    - cron: "0 4 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  keepalive-and-purge:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Ping active_courses_view & execute DPDP 90d/365d purge
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Supabase secrets not configured yet; skipping."
+            exit 0
+          fi
+          curl -sfS \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            "$SUPABASE_URL/rest/v1/active_courses_view?select=course_id&limit=1"
+          echo ""
+          curl -sfS -X POST \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"chat_retention_days": 90, "lead_retention_days": 365}' \
+            "$SUPABASE_URL/rest/v1/rpc/purge_expired_dpdp_data"
+          echo ""

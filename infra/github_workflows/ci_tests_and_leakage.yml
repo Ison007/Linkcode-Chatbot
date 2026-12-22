@@ -1,0 +1,37 @@
+name: CI Tests & Dataset Leakage Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install lightweight CPU test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi pydantic pydantic-settings httpx uvicorn pytest pytest-asyncio jinja2 pyyaml numpy opencv-python-headless pillow pymupdf
+
+      - name: Verify KB manifest LF hashes
+        run: python scripts/ingest_kb.py --dry-run
+
+      - name: Run dataset audit & locked eval leakage gate
+        run: |
+          python data/scripts/audit_dataset.py --input data/training/mode1_sft/train.jsonl --locked-eval data/eval_locked/locked_100q.jsonl
+          python data/scripts/audit_dataset.py --input data/training/mode1_sft/val.jsonl --locked-eval data/eval_locked/locked_100q.jsonl
+          python evals/check_leakage.py
+
+      - name: Run pytest suite
+        run: pytest -q
+
+      - name: Check BM25 local Recall@5 baseline
+        run: python evals/run_rag_eval.py

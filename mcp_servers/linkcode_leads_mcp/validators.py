@@ -64,7 +64,10 @@ def scrub_pii(text: str) -> str:
 
 
 def validate_callback_lead(payload: CallbackLeadInput) -> tuple[dict[str, Any] | None, list[str]]:
-    """Enforce 18+ age gate, DPDP consent, name, Indian phone, and optional email."""
+    """Enforce 18+ age gate, DPDP consent, name, Indian phone, and optional email.
+
+    Returns dict matching supabase/migrations/001_core_schema.sql `public.leads` columns verbatim.
+    """
     errors: list[str] = []
 
     name = " ".join(payload.name.strip().split())
@@ -92,16 +95,20 @@ def validate_callback_lead(payload: CallbackLeadInput) -> tuple[dict[str, Any] |
     if errors:
         return None, errors
 
-    clean_notes = scrub_pii(payload.notes)[:600] if payload.notes else None
+    clean_notes = scrub_pii(payload.notes)[:400] if payload.notes else None
     record = {
-        "name": name,
-        "phone": normalized_phone,
+        "session_id": payload.session_id,
+        "full_name": name[:100],
+        "phone_e164": normalized_phone,
         "email": clean_email,
-        "course_interest": " ".join(payload.course_interest.strip().split())[:120],
-        "notes": clean_notes,
-        "age_18_plus": True,
-        "dpdp_consent": True,
+        "interested_course": " ".join(payload.course_interest.strip().split())[:120],
+        "preferred_mode": payload.preferred_mode or "undecided",
+        "note": clean_notes,
+        "confirmed_18_plus": True,
+        "consent_privacy": True,
+        "consent_version": payload.consent_version.strip()[:32] or "dpdp-v1.0",
         "source_channel": payload.source_channel.strip()[:40] or "web_widget",
+        "status": "NEW",
     }
     return record, []
 

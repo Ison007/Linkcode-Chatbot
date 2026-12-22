@@ -1,1 +1,1 @@
-"""Public read-only knowledge MCP server package."""
+"""Public read-only Linkcode Knowledge & Hybrid RAG MCP server."""

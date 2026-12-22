@@ -1,0 +1,5 @@
+# Lightweight CPU eval dependencies (optional ragas/deepeval installed only if desired at night)
+httpx>=0.28.0
+pydantic>=2.10.0
+pyyaml>=6.0.0
+numpy>=2.0.0

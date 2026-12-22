@@ -1,1 +1,1 @@
-"""Public read-and-link-only Cal.com scheduling MCP server package."""
+"""Public read-and-link-only Cal.com demo scheduling MCP server."""

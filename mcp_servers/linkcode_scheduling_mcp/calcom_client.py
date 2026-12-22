@@ -1,4 +1,4 @@
-"""Async read-only Cal.com availability client with TTL caching.
+"""Async read-only Cal.com v2 availability client with TTL caching.
 
 Design rule: NEVER expose booking creation/write endpoints here.
 Final confirmation always happens inside Cal.com's official UI so the LLM
@@ -20,7 +20,6 @@ from mcp_servers.common.schemas import DemoSlot, DemoSlotsOutput, OfficialBookin
 _DEFAULT_CALCOM_API_BASE = "https://api.cal.com/v2"
 _CALCOM_API_VERSION = "2024-09-04"
 
-# In-memory TTL cache keyed by (event_type_id, days_ahead).
 _CACHE: dict[tuple[str, int], tuple[float, DemoSlotsOutput]] = {}
 
 
@@ -75,7 +74,6 @@ async def fetch_available_demo_slots(days_ahead: int = 7) -> DemoSlotsOutput:
 
     start_dt = datetime.now(timezone.utc)
     end_dt = start_dt + timedelta(days=days_ahead)
-
     params = {
         "eventTypeId": event_type_id,
         "start": start_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -91,7 +89,7 @@ async def fetch_available_demo_slots(days_ahead: int = 7) -> DemoSlotsOutput:
             resp = await client.get(f"{api_base}/slots", params=params, headers=headers)
             resp.raise_for_status()
             payload = resp.json()
-    except httpx.HTTPError as exc:
+    except (httpx.HTTPError, ValueError) as exc:
         return DemoSlotsOutput(
             source="calcom_error",
             event_type_id=event_type_id,
@@ -126,12 +124,11 @@ def _parse_calcom_slots(payload: dict[str, Any], booking_url: str | None) -> lis
                 end_val = entry.get("end") if isinstance(entry, dict) else None
                 if not start_val:
                     continue
-                label = _format_slot_label(str(start_val))
                 parsed.append(
                     DemoSlot(
                         start_utc=str(start_val),
                         end_utc=str(end_val) if end_val else None,
-                        label=label,
+                        label=_format_slot_label(str(start_val)),
                         booking_url=booking_url,
                     )
                 )

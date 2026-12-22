@@ -1,1 +1,1 @@
-"""Shared Pydantic contracts and least-privilege DB helpers for Linkcode MCP servers."""
+"""Shared common package for Linkcode MCP servers."""
