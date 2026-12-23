@@ -41,7 +41,7 @@ pytest -q
 uvicorn backend.app.main:app --reload --port 8000
 ```
 
-## Night-Time Kaggle Training Workflow (Mode 1 + Mode 2)
+## Night-Time Kaggle Training Workflow (Mode 1 + Mode 2 )
 1. Check `training/configs/sft_v1.yaml` (default `Qwen/Qwen3-4B`, `max_seq_length: 6144` so the longest 15.7k-char multi-card row is never truncated!).
 2. Preview formatted prompt tokens locally (zero GPU): `python training/src/format_prompts.py --input data/training/mode1_sft/train.jsonl --dry-run`
 3. Upload `data/training/mode1_sft/{train,val}.jsonl`, `data/eval_locked/locked_100q.jsonl`, and `training/notebooks/` to **Kaggle T4 x2**.
