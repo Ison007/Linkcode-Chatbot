@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
+import sys
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -23,7 +24,10 @@ try:
 except ImportError:  # pragma: no cover - optional
     load_dotenv = None
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+if getattr(sys, "frozen", False):
+    REPO_ROOT = Path(sys.executable).resolve().parent
+else:
+    REPO_ROOT = Path(__file__).resolve().parents[2]
 KB_DIR = REPO_ROOT / "data" / "knowledge_base"
 MANIFEST_PATH = KB_DIR / "manifest.json"
 EVAL_REPORTS_DIR = REPO_ROOT / "evals" / "reports"

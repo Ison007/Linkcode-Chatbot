@@ -15,6 +15,7 @@ NEVER mount this server on public web routes or public FastAPI bridges.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -28,7 +29,10 @@ from vision_pipeline.src.preprocess import preprocess_image_file
 from vision_pipeline.src.qa_synthesizer import filter_drafts, synthesize_deterministic_drafts
 from vision_pipeline.src.vlm_qwen import run_qwen_vl_extract
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+if getattr(sys, "frozen", False):
+    REPO_ROOT = Path(sys.executable).resolve().parent
+else:
+    REPO_ROOT = Path(__file__).resolve().parents[2]
 RAW_FLYERS_DIR = REPO_ROOT / "data" / "raw_flyers"
 LOCAL_STAGING_DIR = REPO_ROOT / "data" / "training" / "mode2_auto_drafts" / "staging_queue"
 STAGED_PAIRS_FILE = REPO_ROOT / "data" / "training" / "mode2_auto_drafts" / "staged_pairs.jsonl"

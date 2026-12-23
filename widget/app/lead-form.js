@@ -8,6 +8,7 @@
   function initLeadForm(options) {
     var apiBase = (options && options.apiBase) || "";
     var getSessionId = (options && options.getSessionId) || function () { return ""; };
+    var onOpen = (options && options.onOpen) || function () {};
 
     var drawer = document.getElementById("lead-drawer");
     var openBtn = document.getElementById("open-lead-btn");
@@ -31,6 +32,7 @@
     }
 
     function openDrawer() {
+      onOpen();
       if (drawer) drawer.classList.remove("hidden");
     }
 
@@ -75,18 +77,16 @@
           body: JSON.stringify(payload),
         })
           .then(function (resp) {
-            return resp.json().then(function (data) {
-              return { ok: resp.ok, data: data };
-            });
+            return resp.json().then(function (data) { return { ok: resp.ok, data: data }; });
           })
           .then(function (res) {
             if (!res.ok) {
-              var detail = (res.data && res.data.detail) || "Unable to submit request. Please check your phone (+91XXXXXXXXXX).";
+              var detail = (res.data && res.data.detail) || "Please check your name and Indian mobile number (+91XXXXXXXXXX).";
               feedback.textContent = typeof detail === "string" ? detail : JSON.stringify(detail);
               feedback.classList.add("err");
               return;
             }
-            feedback.textContent = (res.data && res.data.message) || "Callback request received.";
+            feedback.textContent = (res.data && res.data.message) || "Callback request received!";
             feedback.classList.add("ok");
             form.reset();
             if (global.LinkcodeTurnstile) global.LinkcodeTurnstile.reset();

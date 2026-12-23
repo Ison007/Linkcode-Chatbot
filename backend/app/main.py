@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from backend.app.api import (
+    routes_admin_data,
     routes_admin_ops,
     routes_admin_vision,
     routes_chat,
@@ -54,6 +55,23 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
             cfg.counselor_alert_email,
         )
         app.state.rate_limiter = SlidingWindowRateLimiter()
+        def reload_rag() -> dict:
+            manifest_fresh, chunks_fresh = load_local_knowledge_base(cfg.knowledge_base_dir, verify_hashes=True)
+            bm25_fresh = HybridBM25Index(chunks_fresh)
+            retriever_fresh = HybridRetriever(cfg, bm25_fresh)
+            app.state.handbook_version = manifest_fresh.get("handbook_version", "v1.0.0")
+            app.state.kb_card_count = len(manifest_fresh.get("cards", []))
+            app.state.kb_chunk_count = len(chunks_fresh)
+            app.state.retriever = retriever_fresh
+            app.state.bridge.retriever = retriever_fresh
+            mcp_ver = app.state.bridge.reload_knowledge()
+            return {
+                "handbook_version": app.state.handbook_version,
+                "mcp_version": mcp_ver,
+                "chunk_count": len(chunks_fresh),
+            }
+
+        app.state.reload_rag = reload_rag
         app.state.nli_verifier = MultilingualNLIVerifier(enabled=cfg.feature_enable_nli)
         yield
 
@@ -100,6 +118,7 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
     app.include_router(routes_webhooks.router)
     app.include_router(routes_admin_vision.router)
     app.include_router(routes_admin_ops.router)
+    app.include_router(routes_admin_data.router)
 
     # Mount static widget & internal admin UI for easy local testing (production serves widget on Cloudflare Pages)
     widget_dir = REPO_ROOT / "widget" / "app"

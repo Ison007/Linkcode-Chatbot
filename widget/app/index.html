@@ -4,94 +4,133 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>LinkCode AI Admissions Assistant</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
-  <div class="widget-shell">
-    <header class="widget-header">
-      <div>
-        <h1 class="brand-title">LinkCode Assistant</h1>
-        <p class="ai-badge" aria-label="AI Disclosure">AI Assistant · Verified linkcode.in info only</p>
+  <div class="page-backdrop">
+    <div class="widget-shell">
+      <header class="widget-header">
+        <div class="brand-group">
+          <div class="brand-avatar" aria-hidden="true">LC</div>
+          <div>
+            <h1 class="brand-title">LinkCode Assistant</h1>
+            <p class="ai-badge">AI Admissions Helper · Pune (JM Road)</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <span id="status-pill" class="status-pill">Ready</span>
+        </div>
+      </header>
+
+      <div class="quick-actions" role="toolbar" aria-label="Quick prompts">
+        <button type="button" class="chip" data-query="Which IT courses do you offer at LinkCode?">Courses</button>
+        <button type="button" class="chip" data-query="Compare Java Full Stack and Python Full Stack at LinkCode.">Full Stack</button>
+        <button type="button" class="chip" data-query="What is the duration of Digital Marketing?">Duration</button>
+        <button type="button" class="chip" data-query="Where is LinkCode Pune campus located and what is the contact number?">Campus</button>
+        <button type="button" class="chip chip-soft" id="open-slots-btn">Free Demo Slots</button>
+        <button type="button" class="chip chip-primary" id="open-lead-btn">Request Callback</button>
       </div>
-      <span id="status-pill" class="status-pill">Ready</span>
-    </header>
 
-    <div class="quick-actions" role="toolbar" aria-label="Quick actions">
-      <button type="button" class="chip" data-query="Which IT courses do you offer?">Courses</button>
-      <button type="button" class="chip" data-query="Do you offer Java Full Stack or Python Full Stack?">Full Stack</button>
-      <button type="button" class="chip" data-query="Where is LinkCode Pune campus located and what is the contact number?">Campus</button>
-      <button type="button" class="chip chip-primary" id="open-lead-btn">Book A Demo</button>
-    </div>
+      <main id="messages" class="messages" aria-live="polite"></main>
 
-    <main id="messages" class="messages" aria-live="polite"></main>
-
-    <section id="fallback-banner" class="fallback-banner hidden" aria-label="Offline course catalog">
-      <p class="fallback-title">Live AI assistant is temporarily unavailable.</p>
-      <p class="fallback-sub">You can browse verified LinkCode courses or request a counselor callback below.</p>
-      <div id="fallback-courses" class="fallback-courses"></div>
-      <div id="fallback-contacts" class="fallback-contacts"></div>
-    </section>
-
-    <section id="lead-drawer" class="lead-drawer hidden" aria-label="Request a Demo Callback">
-      <div class="drawer-header">
-        <h2>Book A Free Demo / Callback</h2>
-        <button type="button" id="close-lead-btn" class="icon-btn" aria-label="Close form">Close</button>
+      <div id="typing-row" class="typing-row hidden" aria-hidden="true">
+        <div class="typing-bubble">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="typing-label">Typing...</span>
+        </div>
       </div>
-      <form id="lead-form" novalidate>
-        <label class="field">
-          <span>Full Name *</span>
-          <input id="lead-name" name="full_name" type="text" required maxlength="100" autocomplete="name" placeholder="Your name" />
-        </label>
-        <label class="field">
-          <span>Indian Mobile (+91) *</span>
-          <input id="lead-phone" name="phone_e164" type="tel" required maxlength="16" autocomplete="tel" placeholder="+9198XXXXXXXX" />
-        </label>
-        <label class="field">
-          <span>Email (optional)</span>
-          <input id="lead-email" name="email" type="email" maxlength="150" autocomplete="email" placeholder="you@example.com" />
-        </label>
-        <label class="field">
-          <span>Interested Course</span>
-          <select id="lead-course" name="interested_course">
-            <option value="">Undecided / General Guidance</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>Preferred Mode</span>
-          <select id="lead-mode" name="preferred_mode">
-            <option value="undecided">Undecided</option>
-            <option value="offline">In-Person (JM Road, Pune)</option>
-            <option value="online">Online</option>
-          </select>
-        </label>
-        <label class="checkbox-row">
-          <input id="lead-consent-18" type="checkbox" required />
-          <span>I confirm I am 18 years or older. (Under-18 students: please ask a parent/guardian to call LinkCode directly.)</span>
-        </label>
-        <label class="checkbox-row">
-          <input id="lead-consent-privacy" type="checkbox" required />
-          <span>I agree that LinkCode Technologies may contact me regarding this inquiry per the DPDP Act 2023 privacy notice.</span>
-        </label>
-        <p id="lead-feedback" class="lead-feedback" role="status"></p>
-        <button type="submit" id="lead-submit-btn" class="btn-submit">Request Callback</button>
+
+      <section id="fallback-banner" class="fallback-banner hidden" aria-label="Offline course catalog">
+        <div class="drawer-header">
+          <div>
+            <p class="fallback-title">Catalog Mode — Live AI is taking a break</p>
+            <p class="fallback-sub">Browse official LinkCode courses or contact admissions directly below.</p>
+          </div>
+        </div>
+        <div id="fallback-courses" class="fallback-courses"></div>
+        <div id="fallback-contacts" class="fallback-contacts"></div>
+      </section>
+
+      <section id="slots-drawer" class="drawer hidden" aria-label="Free Demo Slots">
+        <div class="drawer-header">
+          <div>
+            <h2>Free Demo Slots (Cal.com)</h2>
+            <p class="drawer-sub">Live preview — confirm your final booking inside Cal.com.</p>
+          </div>
+          <button type="button" id="close-slots-btn" class="icon-btn" aria-label="Close slots">Close</button>
+        </div>
+        <div id="slots-content" class="slots-content"></div>
+      </section>
+
+      <section id="lead-drawer" class="drawer hidden" aria-label="Request a Demo Callback">
+        <div class="drawer-header">
+          <div>
+            <h2>Request a Counselor Callback</h2>
+            <p class="drawer-sub">Get exact tuition fees, upcoming batch timings &amp; syllabus guidance.</p>
+          </div>
+          <button type="button" id="close-lead-btn" class="icon-btn" aria-label="Close form">Close</button>
+        </div>
+        <form id="lead-form" novalidate>
+          <div class="form-grid">
+            <label class="field">
+              <span>Full Name *</span>
+              <input id="lead-name" name="full_name" type="text" required maxlength="100" autocomplete="name" placeholder="Your full name" />
+            </label>
+            <label class="field">
+              <span>Indian Mobile (+91) *</span>
+              <input id="lead-phone" name="phone_e164" type="tel" required maxlength="16" autocomplete="tel" placeholder="+9198XXXXXXXX" />
+            </label>
+            <label class="field">
+              <span>Email (optional)</span>
+              <input id="lead-email" name="email" type="email" maxlength="150" autocomplete="email" placeholder="you@example.com" />
+            </label>
+            <label class="field">
+              <span>Interested Course</span>
+              <select id="lead-course" name="interested_course">
+                <option value="">Undecided / General Guidance</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Preferred Learning Mode</span>
+            <select id="lead-mode" name="preferred_mode">
+              <option value="undecided">Undecided</option>
+              <option value="offline">In-Person (JM Road, Pune)</option>
+              <option value="online">Online Live Classes</option>
+            </select>
+          </label>
+          <label class="checkbox-row">
+            <input id="lead-consent-18" type="checkbox" required />
+            <span>I confirm I am 18 years or older. (Under-18 visitors: please ask a parent or guardian to call LinkCode directly.)</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="lead-consent-privacy" type="checkbox" required />
+            <span>I agree that LinkCode Technologies may contact me regarding this inquiry per the DPDP Act 2023 privacy notice.</span>
+          </label>
+          <p id="lead-feedback" class="lead-feedback" role="status"></p>
+          <button type="submit" id="lead-submit-btn" class="btn-submit">Send Callback Request</button>
+        </form>
+      </section>
+
+      <form id="chat-form" class="composer">
+        <input
+          id="chat-input"
+          type="text"
+          maxlength="500"
+          placeholder="Ask about courses, syllabus, campus, or demo timings..."
+          aria-label="Ask a question"
+          required
+        />
+        <button type="submit" id="send-btn" class="send-btn">Send</button>
       </form>
-    </section>
-
-    <form id="chat-form" class="composer">
-      <input
-        id="chat-input"
-        type="text"
-        maxlength="500"
-        placeholder="Ask about courses, syllabus, campus..."
-        aria-label="Ask a question"
-        required
-      />
-      <button type="submit" id="send-btn" class="send-btn">Send</button>
-    </form>
+      <footer class="widget-footer">
+        <span>Official contact: +91 9604430489 · +91 7057336919 · info@linkcode.in</span>
+      </footer>
+    </div>
   </div>
 
-  <script src="turnstile.js"></script>
-  <script src="lead-form.js"></script>
-  <script src="app.js"></script>
+  <script src="turnstile.js?v=2"></script>
+  <script src="lead-form.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

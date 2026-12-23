@@ -3,52 +3,168 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinkCode Admin — Vision Staging &amp; Ops Console</title>
-  <link rel="stylesheet" href="/widget/styles.css" />
+  <title>LinkCode Admin Console — Courses, Cal.com, Supabase RAG &amp; Vision</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
-  <div class="widget-shell">
-    <header class="widget-header">
-      <div>
-        <h1 class="brand-title">LinkCode Admin Console</h1>
-        <p class="ai-badge">ADMIN-ONLY · Vision Ingest MCP &amp; Ops MCP (tokens kept in memory only)</p>
+  <div class="admin-app">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="logo-box" aria-hidden="true">LC</div>
+        <div>
+          <h1>LinkCode Admin Console</h1>
+          <p class="subtitle">1-click course/batch editor · Cal.com · Supabase RAG · Mode 2 Flyer Queue · Ops</p>
+        </div>
       </div>
-      <span id="admin-status" class="status-pill">Locked</span>
+      <div class="topbar-status">
+        <span id="admin-status" class="pill pill-warn">Locked</span>
+        <a href="/widget/" class="link-btn" target="_blank" rel="noopener noreferrer">Open Live Widget</a>
+      </div>
     </header>
 
-    <main class="messages">
-      <section class="lead-drawer">
-        <div class="field">
-          <label for="admin-token-input">ADMIN_API_TOKEN (Vision Ingest MCP)</label>
-          <input id="admin-token-input" type="password" autocomplete="off" placeholder="Paste ADMIN_API_TOKEN" />
+    <section class="auth-card" aria-label="Admin Access Tokens">
+      <div class="auth-grid">
+        <label class="field">
+          <span>ADMIN_API_TOKEN (Courses, RAG, Cal.com &amp; Vision Queue)</span>
+          <input id="admin-token-input" type="password" autocomplete="off" placeholder="Paste ADMIN_API_TOKEN from .env" />
+        </label>
+        <label class="field">
+          <span>OPS_ADMIN_TOKEN (Health Probe, Eval Scorecards, Rollback)</span>
+          <input id="ops-token-input" type="password" autocomplete="off" placeholder="Paste OPS_ADMIN_TOKEN from .env" />
+        </label>
+      </div>
+      <div class="auth-actions">
+        <button type="button" id="btn-unlock-all" class="btn btn-primary">Load Dashboard</button>
+        <span class="hint">Tokens stay in page memory only — never saved to disk or localStorage.</span>
+      </div>
+      <p id="admin-feedback" class="toast" role="status"></p>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Admin sections">
+      <button type="button" class="tab active" data-tab="tab-overview" role="tab">Overview &amp; RAG</button>
+      <button type="button" class="tab" data-tab="tab-courses" role="tab">Courses &amp; Batch Timings</button>
+      <button type="button" class="tab" data-tab="tab-vision" role="tab">Flyer Queue (Mode 2)</button>
+      <button type="button" class="tab" data-tab="tab-ops" role="tab">Ops, Evals &amp; Rollback</button>
+    </nav>
+
+    <main class="content">
+      <!-- TAB 1: OVERVIEW, CAL.COM & SUPABASE RAG -->
+      <section id="tab-overview" class="tab-panel" role="tabpanel">
+        <div class="panel-header">
+          <h2>Integrations &amp; RAG Control Center</h2>
+          <div class="btn-row">
+            <button type="button" id="btn-refresh-integrations" class="btn">Refresh Status</button>
+            <button type="button" id="btn-reload-rag" class="btn btn-soft">1-Click Reload Local RAG</button>
+          </div>
         </div>
-        <div class="field">
-          <label for="ops-token-input">OPS_ADMIN_TOKEN (Ops MCP — health, evals, flagged chats)</label>
-          <input id="ops-token-input" type="password" autocomplete="off" placeholder="Paste OPS_ADMIN_TOKEN" />
+        <div id="integration-cards" class="card-grid">
+          <div class="card"><p class="muted">Enter ADMIN_API_TOKEN and click Load Dashboard to inspect Supabase, Cal.com, Resend, and RAG status.</p></div>
         </div>
-        <div class="quick-actions">
-          <button type="button" id="btn-load-ops" class="chip chip-primary">Load Summary</button>
-          <button type="button" id="btn-load-queue" class="chip">Vision Queue</button>
-          <button type="button" id="btn-ops-health" class="chip">Ops Health Probe</button>
-          <button type="button" id="btn-ops-evals" class="chip">Eval Scorecards</button>
-          <button type="button" id="btn-ops-flagged" class="chip">Flagged Chats</button>
+
+        <div class="card section-gap">
+          <h3>1-Click Sync to Supabase RAG (Atomic Promote)</h3>
+          <p class="muted">Pushes all 17 verified cards plus every approved flyer &amp; 1-click admin course update into Supabase as a new version so you can roll back anytime.</p>
+          <div class="inline-controls">
+            <label class="field inline-field">
+              <span>Version Label (optional)</span>
+              <input id="sync-label-input" type="text" maxlength="40" placeholder="e.g. jan-batches" />
+            </label>
+            <label class="checkbox-inline">
+              <input id="sync-embed-checkbox" type="checkbox" />
+              <span>Compute BGE-M3 embeddings (requires Ollama <code>bge-m3</code>)</span>
+            </label>
+            <button type="button" id="btn-sync-supabase" class="btn btn-primary">Sync KB to Supabase RAG</button>
+          </div>
+          <pre id="sync-output" class="code-box hidden"></pre>
         </div>
-        <p id="admin-feedback" class="lead-feedback" role="status"></p>
+
+        <div class="card section-gap">
+          <h3>MCP Scope &amp; Local Queue Summary</h3>
+          <div id="ops-output" class="kv-list"></div>
+        </div>
       </section>
 
-      <section id="ops-panel" class="lead-drawer">
-        <h2>Operations &amp; All 5 MCP Servers Summary</h2>
-        <div id="ops-output"></div>
+      <!-- TAB 2: COURSES, BATCH TIMINGS & ANNOUNCEMENTS -->
+      <section id="tab-courses" class="tab-panel hidden" role="tabpanel">
+        <div class="panel-header">
+          <div>
+            <h2>1-Click Course, Fee &amp; Batch Timing Manager</h2>
+            <p class="muted">Updates go live immediately in <code>/api/chat</code>, <code>knowledge_mcp</code>, and Supabase <code>public.courses</code> (without altering verbatim website checksums!).</p>
+          </div>
+          <button type="button" id="btn-load-courses" class="btn">Refresh Courses</button>
+        </div>
+
+        <div class="card section-gap-sm">
+          <h3>Official Announcement / Notice Banner</h3>
+          <p class="muted">Publish temporary updates like holiday timings, walk-in demo drives, or special workshop dates so the chatbot knows right away.</p>
+          <div class="form-grid">
+            <label class="field">
+              <span>Title</span>
+              <input id="ann-title" type="text" maxlength="140" placeholder="e.g. January Weekend Demo Drive" />
+            </label>
+            <label class="field">
+              <span>Effective Date (YYYY-MM-DD)</span>
+              <input id="ann-date" type="text" maxlength="10" placeholder="2026-12-23" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Verified Message</span>
+            <textarea id="ann-body" rows="3" maxlength="1500" placeholder="Example: Free Java & Gen AI demo sessions run Sat–Sun 11 AM–1 PM at JM Road campus."></textarea>
+          </label>
+          <div class="btn-row">
+            <button type="button" id="btn-save-ann" class="btn btn-primary">Publish Announcement Live</button>
+            <button type="button" id="btn-clear-ann" class="btn btn-danger-outline">Clear Announcement</button>
+          </div>
+        </div>
+
+        <div id="courses-editor-list" class="course-list"></div>
       </section>
 
-      <section id="queue-panel" class="lead-drawer">
-        <h2>Staged Flyer Extractions</h2>
-        <div id="queue-output"></div>
+      <!-- TAB 3: MODE 2 VISION FLYER QUEUE -->
+      <section id="tab-vision" class="tab-panel hidden" role="tabpanel">
+        <div class="panel-header">
+          <div>
+            <h2>Mode 2 Vision Flyer Staging Queue</h2>
+            <p class="muted">Every scanned poster/flyer lands here first. Check RED/YELLOW flags before clicking Approve.</p>
+          </div>
+          <button type="button" id="btn-load-queue" class="btn">Refresh Queue</button>
+        </div>
+        <div id="queue-output" class="stack"></div>
+      </section>
+
+      <!-- TAB 4: OPS, EVALS & ROLLBACK -->
+      <section id="tab-ops" class="tab-panel hidden" role="tabpanel">
+        <div class="panel-header">
+          <h2>Ops Monitoring, Scorecards &amp; 1-Click Rollback</h2>
+          <div class="btn-row">
+            <button type="button" id="btn-ops-health" class="btn btn-soft">System Health</button>
+            <button type="button" id="btn-ops-evals" class="btn btn-soft">Eval Scorecards</button>
+            <button type="button" id="btn-ops-flagged" class="btn btn-soft">Flagged Chats</button>
+          </div>
+        </div>
+
+        <div id="ops-results" class="stack">
+          <div class="card"><p class="muted">Enter OPS_ADMIN_TOKEN above and click any Ops button.</p></div>
+        </div>
+
+        <div class="card section-gap">
+          <h3>Atomic Handbook Rollback (Supabase SQL RPC)</h3>
+          <p class="muted">Switch the live Supabase RAG knowledge base back to an earlier verified handbook version in one transaction.</p>
+          <div class="inline-controls">
+            <label class="field inline-field">
+              <span>Target Version ID</span>
+              <input id="rollback-version-input" type="text" maxlength="120" placeholder="v1.0.0-linkcode-web-only" />
+            </label>
+            <button type="button" id="btn-rollback" class="btn btn-danger-outline">1-Click Rollback</button>
+          </div>
+          <pre id="rollback-output" class="code-box hidden"></pre>
+        </div>
       </section>
     </main>
   </div>
 
-  <script src="ops_dashboard.js"></script>
-  <script src="staging_review.js"></script>
+  <script src="data_manager.js?v=2"></script>
+  <script src="ops_dashboard.js?v=2"></script>
+  <script src="staging_review.js?v=2"></script>
 </body>
 </html>

@@ -172,8 +172,8 @@ async def review_staged_item(
         safe_card = "".join(ch for ch in str(rec.get("card_id_suggestion", item_id)) if ch.isalnum() or ch in ("_", "-"))[:64]
         approved_md_path = out_dir / f"{safe_card or item_id}.md"
         approved_md_path.write_text(rec["proposed_markdown"], encoding="utf-8")
-        # Sync linkcode_knowledge_mcp index immediately after human approval
-        request.app.state.bridge.reload_knowledge()
+        # Sync BOTH linkcode_knowledge_mcp and /api/chat HybridRetriever immediately!
+        request.app.state.reload_rag()
 
     return {
         "ok": True,

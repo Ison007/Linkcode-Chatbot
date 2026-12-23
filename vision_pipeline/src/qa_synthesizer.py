@@ -15,7 +15,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[2]
+if getattr(sys, "frozen", False):
+    ROOT = Path(sys.executable).resolve().parent
+else:
+    ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "data" / "scripts"))
 from scrub_and_dedupe import char_ngrams, cosine_sim, last_user_turn, normalize_text  # noqa: E402
 

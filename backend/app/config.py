@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+if getattr(sys, "frozen", False):
+    REPO_ROOT = Path(sys.executable).resolve().parent
+else:
+    REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
@@ -30,7 +34,7 @@ class Settings(BaseSettings):
     # Local Ollama / Linkcode-LLM
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "linkcode-llm:v1"
-    ollama_timeout_s: float = 4.5
+    ollama_timeout_s: float = 12.0
     ollama_num_ctx: int = 6144
     ollama_embed_model: str = "bge-m3"
 

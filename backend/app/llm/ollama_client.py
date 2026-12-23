@@ -76,6 +76,7 @@ class OllamaClient:
             "messages": messages,
             "stream": False,
             "think": False,
+            "keep_alive": "30m",
             "format": OLLAMA_JSON_SCHEMA,
             "options": {
                 "temperature": temperature,

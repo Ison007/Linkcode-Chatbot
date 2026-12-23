@@ -47,13 +47,19 @@ def load_local_knowledge_base(kb_dir: Path, *, verify_hashes: bool = True) -> tu
             seen_sha.add(ch.content_sha256)
             all_chunks.append(ch)
 
-    # Also include any approved Mode 2 flyers placed in extracted_flyers/
+    # Also include any approved Mode 2 flyers / 1-click admin updates placed in extracted_flyers/
     flyer_dir = kb_dir / "extracted_flyers"
     if flyer_dir.exists():
         for fp in sorted(flyer_dir.glob("*.md")):
             txt = normalize_lf(fp.read_text(encoding="utf-8"))
             card_id = f"flyer_{fp.stem}"
-            chunks = chunk_markdown_card(card_id=card_id, title=f"Approved Flyer: {fp.stem}", markdown=txt)
+            label = "Admin Verified Update" if fp.stem.startswith("admin_") else "Approved Flyer"
+            chunks = chunk_markdown_card(
+                card_id=card_id,
+                title=f"{label}: {fp.stem}",
+                markdown=txt,
+                source_urls=["https://www.linkcode.in/"],
+            )
             for ch in chunks:
                 if ch.content_sha256 not in seen_sha:
                     seen_sha.add(ch.content_sha256)
@@ -89,9 +95,14 @@ def build_fallback_catalog(kb_dir: Path, settings: Settings) -> dict[str, Any]:
     }
 
 
-async def sync_to_supabase_atomic(settings: Settings, *, compute_embeddings: bool = True) -> dict[str, Any]:
+async def sync_to_supabase_atomic(
+    settings: Settings,
+    *,
+    compute_embeddings: bool = True,
+    version_id_override: str | None = None,
+) -> dict[str, Any]:
     manifest, chunks = load_local_knowledge_base(settings.knowledge_base_dir, verify_hashes=True)
-    version_id = manifest["handbook_version"]
+    version_id = (version_id_override or manifest["handbook_version"]).strip()
     manifest_sha = hashlib.sha256(
         json.dumps(manifest, sort_keys=True).encode("utf-8")
     ).hexdigest()

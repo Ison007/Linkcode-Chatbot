@@ -27,6 +27,10 @@ training/outputs/
 training/checkpoints/
 hf_cache/
 unsloth_compiled_cache/
+build/
+dist/
+release/
+*.spec
 
 # Raw private media & runtime logs (potential PII)
 data/raw_flyers/*
